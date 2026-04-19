@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  email           String           @unique
+  passwordHash    String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  linkedinAccount LinkedInAccount?
+  drafts          Draft[]
+  refreshTokens   RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LinkedInAccount {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  linkedinMemberId String
+  accessTokenEnc   String
+  refreshTokenEnc  String?
+  tokenExpiresAt   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Draft {
+  id              String          @id @default(cuid())
+  userId          String
+  topic           String
+  audience        String?
+  tone            String?
+  goal            String?
+  content         String?
+  hashtags        String?
+  cta             String?
+  imagePrompt     String?
+  imageUrl        String?
+  status          DraftStatus     @default(DRAFT)
+  approvedAt      DateTime?
+  scheduledAt     DateTime?
+  postedAt        DateTime?
+  linkedinPostUrn String?
+  errorMessage    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generationLogs  GenerationLog[]
+  publishLogs     PublishLog[]
+
+  @@index([userId, status])
+  @@index([scheduledAt, status])
+}
+
+model GenerationLog {
+  id             String   @id @default(cuid())
+  draftId        String
+  contentModel   String?
+  imageModel     String?
+  requestSummary String?
+  resultSummary  String?
+  createdAt      DateTime @default(now())
+  draft          Draft    @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
+  @@index([draftId])
+}
+
+model PublishLog {
+  id              String   @id @default(cuid())
+  draftId         String
+  requestPayload  String?
+  responsePayload String?
+  statusCode      Int?
+  createdAt       DateTime @default(now())
+  draft           Draft    @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
+  @@index([draftId])
+}
+
+enum DraftStatus {
+  DRAFT
+  GENERATED
+  PENDING_APPROVAL
+  APPROVED
+  SCHEDULED
+  POSTED
+  FAILED
+}
+

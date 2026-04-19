@@ -1,0 +1,16 @@
+{
+  "name": "linkedin-ai-automation",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace backend run dev",
+    "build:backend": "npm --workspace backend run build",
+    "test:backend": "npm --workspace backend test",
+    "typecheck:backend": "npm --workspace backend run typecheck",
+    "lint:backend": "npm --workspace backend run lint"
+  }
+}
+
