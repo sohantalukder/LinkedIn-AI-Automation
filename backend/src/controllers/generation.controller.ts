@@ -12,11 +12,11 @@ export async function generateFull(req: Request, res: Response) {
 }
 
 export async function regenerateContent(req: Request, res: Response) {
-  const draft = await regenerateDraftContent(req.user!.userId, req.params.id);
+  const draft = await regenerateDraftContent(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
 
 export async function regenerateImage(req: Request, res: Response) {
-  const draft = await regenerateDraftImage(req.user!.userId, req.params.id);
+  const draft = await regenerateDraftImage(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }

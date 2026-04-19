@@ -13,27 +13,26 @@ export async function list(req: Request, res: Response) {
 }
 
 export async function get(req: Request, res: Response) {
-  const draft = await draftService.getDraftForUser(req.user!.userId, req.params.id);
+  const draft = await draftService.getDraftForUser(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
 
 export async function update(req: Request, res: Response) {
-  const draft = await draftService.updateDraft(req.user!.userId, req.params.id, req.body);
+  const draft = await draftService.updateDraft(req.user!.userId, String(req.params.id), req.body);
   return sendSuccess(res, draft);
 }
 
 export async function remove(req: Request, res: Response) {
-  const result = await draftService.deleteDraft(req.user!.userId, req.params.id);
+  const result = await draftService.deleteDraft(req.user!.userId, String(req.params.id));
   return sendSuccess(res, result);
 }
 
 export async function approve(req: Request, res: Response) {
-  const draft = await draftService.approveDraft(req.user!.userId, req.params.id);
+  const draft = await draftService.approveDraft(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
 
 export async function reject(req: Request, res: Response) {
-  const draft = await draftService.rejectDraft(req.user!.userId, req.params.id);
+  const draft = await draftService.rejectDraft(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
-

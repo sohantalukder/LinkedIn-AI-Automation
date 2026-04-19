@@ -6,13 +6,13 @@ import { scheduleDraft } from "../services/draft.service.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 
 export async function publishNow(req: Request, res: Response) {
-  const draft = await publishDraftToLinkedIn(req.user!.userId, req.params.id);
+  const draft = await publishDraftToLinkedIn(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
 
 export async function schedule(req: Request, res: Response) {
   const scheduledAt = new Date(req.body.scheduledAt);
-  const draft = await scheduleDraft(req.user!.userId, req.params.id, scheduledAt);
+  const draft = await scheduleDraft(req.user!.userId, String(req.params.id), scheduledAt);
   await enqueuePublishJob(
     { userId: req.user!.userId, draftId: draft.id },
     Math.max(scheduledAt.getTime() - Date.now(), 0)
@@ -21,7 +21,7 @@ export async function schedule(req: Request, res: Response) {
 }
 
 export async function retry(req: Request, res: Response) {
-  const draft = await publishDraftToLinkedIn(req.user!.userId, req.params.id);
+  const draft = await publishDraftToLinkedIn(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
 

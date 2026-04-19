@@ -28,7 +28,7 @@ export async function getDraftForUser(userId: string, draftId: string) {
 
 export async function updateDraft(userId: string, draftId: string, input: UpdateDraftInput) {
   const draft = await getDraftForUser(userId, draftId);
-  if ([DraftStatus.POSTED, DraftStatus.SCHEDULED].includes(draft.status)) {
+  if (draft.status === DraftStatus.POSTED || draft.status === DraftStatus.SCHEDULED) {
     throw new AppError("Posted or scheduled drafts cannot be edited", 409, "DRAFT_LOCKED");
   }
   return prisma.draft.update({ where: { id: draft.id }, data: input });
@@ -36,7 +36,7 @@ export async function updateDraft(userId: string, draftId: string, input: Update
 
 export async function deleteDraft(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
-  if ([DraftStatus.POSTED, DraftStatus.SCHEDULED].includes(draft.status)) {
+  if (draft.status === DraftStatus.POSTED || draft.status === DraftStatus.SCHEDULED) {
     throw new AppError("Posted or scheduled drafts cannot be deleted", 409, "DRAFT_LOCKED");
   }
   await prisma.draft.delete({ where: { id: draft.id } });
@@ -45,7 +45,11 @@ export async function deleteDraft(userId: string, draftId: string) {
 
 export async function approveDraft(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
-  if (![DraftStatus.GENERATED, DraftStatus.PENDING_APPROVAL, DraftStatus.DRAFT].includes(draft.status)) {
+  if (
+    draft.status !== DraftStatus.GENERATED &&
+    draft.status !== DraftStatus.PENDING_APPROVAL &&
+    draft.status !== DraftStatus.DRAFT
+  ) {
     throw new AppError("Draft cannot be approved in its current state", 409, "INVALID_DRAFT_STATE");
   }
   if (!draft.content) throw new AppError("Draft content is required before approval", 400, "CONTENT_REQUIRED");
@@ -81,4 +85,3 @@ export async function markDraftFailed(draftId: string, message: string) {
     data: { status: DraftStatus.FAILED, errorMessage: message }
   });
 }
-

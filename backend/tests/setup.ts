@@ -1,0 +1,23 @@
+process.env.NODE_ENV = "test";
+process.env.PORT = "4000";
+process.env.API_BASE_URL = "http://localhost:4000";
+process.env.FRONTEND_URL = "http://localhost:3000";
+process.env.DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/test";
+process.env.REDIS_URL = "redis://localhost:6379";
+process.env.JWT_ACCESS_SECRET = "test-access-secret-with-enough-length";
+process.env.JWT_REFRESH_SECRET = "test-refresh-secret-with-enough-length";
+process.env.COOKIE_SECRET = "test-cookie-secret";
+process.env.ENCRYPTION_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+process.env.OPENAI_API_KEY = "test-openai-key";
+process.env.OPENAI_CONTENT_MODEL = "gpt-5.4";
+process.env.OPENAI_IMAGE_MODEL = "gpt-image-1";
+process.env.LINKEDIN_CLIENT_ID = "test-client-id";
+process.env.LINKEDIN_CLIENT_SECRET = "test-client-secret";
+process.env.LINKEDIN_REDIRECT_URI = "http://localhost:4000/api/v1/linkedin/callback";
+process.env.S3_ENDPOINT = "https://storage.example.com";
+process.env.S3_REGION = "auto";
+process.env.S3_BUCKET = "bucket";
+process.env.S3_ACCESS_KEY_ID = "access";
+process.env.S3_SECRET_ACCESS_KEY = "secret";
+process.env.S3_PUBLIC_BASE_URL = "https://cdn.example.com";
+
