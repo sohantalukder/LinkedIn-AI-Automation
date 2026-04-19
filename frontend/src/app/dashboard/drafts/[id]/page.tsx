@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/ui/page-header";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import { useDraft, useDraftActions } from "@/hooks/useDrafts";
@@ -44,23 +45,22 @@ export default function DraftDetailPage() {
 
   return (
     <div className="space-y-6">
-      <section className="page-band rounded-[8px] p-5 md:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-black uppercase text-[var(--primary)]">Draft review</p>
-            <h2 className="mt-1 max-w-4xl text-3xl font-black leading-tight text-balance">{draft.topic}</h2>
-            <p className="mt-2 text-sm text-[var(--muted-foreground)]">{draft.audience || "General audience"}</p>
-          </div>
-          <Badge>{draft.status}</Badge>
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="Draft review"
+        title={draft.topic}
+        description={`Audience: ${draft.audience || "General audience"}. Edit the copy, approve the final version, or schedule it for LinkedIn.`}
+        actions={<Badge>{draft.status}</Badge>}
+      />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
-      <Card>
+      <Card className="p-0">
+        <div className="border-b border-[var(--border)] p-5 md:p-6">
         <CardHeader>
           <CardTitle>Edit draft</CardTitle>
-          <CardDescription>Make the post sound right before approval.</CardDescription>
+          <CardDescription>Refine the message, CTA, hashtags, and image prompt before approval.</CardDescription>
         </CardHeader>
+        </div>
+        <div className="p-5 md:p-6">
         <form action={save} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="content">Content</Label>
@@ -82,6 +82,7 @@ export default function DraftDetailPage() {
           </div>
           <Button disabled={saving}>{saving ? "Saving..." : "Save changes"}</Button>
         </form>
+        </div>
       </Card>
 
       <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
@@ -95,14 +96,15 @@ export default function DraftDetailPage() {
           {draft.imageUrl ? (
             <img src={draft.imageUrl} alt={draft.imagePrompt ?? draft.topic} className="aspect-square w-full object-cover" />
           ) : null}
-          <div className="m-5 whitespace-pre-wrap rounded-[8px] bg-[var(--muted)] p-4 text-sm leading-6 md:m-6">
-            {[draft.content, draft.cta, draft.hashtags].filter(Boolean).join("\n\n")}
+          <div className="m-5 rounded-[8px] border border-[var(--border)] bg-white p-4 text-sm leading-6 shadow-sm md:m-6">
+            <div className="whitespace-pre-wrap">{[draft.content, draft.cta, draft.hashtags].filter(Boolean).join("\n\n")}</div>
           </div>
         </Card>
 
-        <Card className="space-y-3">
+        <Card className="space-y-3 border-[var(--border)] bg-[var(--card-muted)]">
           <CardHeader>
-            <CardTitle>Actions</CardTitle>
+            <CardTitle>Approval actions</CardTitle>
+            <CardDescription>Publishing stays blocked until this draft is approved.</CardDescription>
           </CardHeader>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
             <Button

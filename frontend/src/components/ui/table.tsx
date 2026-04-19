@@ -6,7 +6,7 @@ export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElem
 }
 
 export function Th({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th className={cn("border-b border-[var(--border)] bg-[#f7faf8] px-4 py-3 text-left text-xs font-black uppercase text-[var(--muted-foreground)]", className)} {...props} />;
+  return <th className={cn("border-b border-[var(--border)] bg-[var(--table-head-bg)] px-4 py-3 text-left text-xs font-black uppercase text-[var(--muted-foreground)]", className)} {...props} />;
 }
 
 export function Td({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {

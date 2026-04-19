@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, FileWarning, Send, ShieldCheck } from "lucide-react";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DraftTable } from "@/components/drafts/draft-table";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useLinkedIn } from "@/hooks/useLinkedIn";
+import { StatusCard } from "@/components/ui/status-card";
 
 export default function DashboardPage() {
   const drafts = useDrafts();
@@ -18,38 +18,44 @@ export default function DashboardPage() {
   const posted = data.filter((draft) => draft.status === "POSTED").length;
   const failed = data.filter((draft) => draft.status === "FAILED").length;
   const metrics = [
-    { label: "Waiting approval", value: pending, icon: ShieldCheck, tone: "bg-[var(--primary-soft)] text-[var(--primary)]" },
-    { label: "Scheduled", value: scheduled, icon: CalendarClock, tone: "bg-[#e6f0f8] text-[var(--signal)]" },
-    { label: "Posted", value: posted, icon: Send, tone: "bg-[#e4f5ea] text-[var(--success)]" },
-    { label: "Needs attention", value: failed, icon: FileWarning, tone: "bg-[#fff2ee] text-[var(--accent)]" }
+    { label: "Awaiting approval", value: pending, helper: "review queue", icon: ShieldCheck, tone: "bg-[var(--primary-soft)] text-[var(--primary)]" },
+    { label: "Scheduled posts", value: scheduled, helper: "ready to publish", icon: CalendarClock, tone: "bg-[var(--card-muted)] text-[var(--signal)]" },
+    { label: "Published", value: posted, helper: "live on LinkedIn", icon: Send, tone: "bg-[var(--card-muted)] text-[var(--success)]" },
+    { label: "Needs attention", value: failed, helper: "retry available", icon: FileWarning, tone: "bg-[var(--card-muted)] text-[var(--accent)]" }
   ];
 
   return (
     <div className="space-y-7">
-      <section className="page-band rounded-[8px] p-5 md:p-7">
-        <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-          <div>
-            <p className="text-sm font-black uppercase text-[var(--primary)]">Approval-first automation</p>
-            <h2 className="mt-2 max-w-3xl text-3xl font-black leading-tight text-balance md:text-4xl">
-              Keep every LinkedIn post reviewed, scheduled, and traceable.
+      <section className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--hero-bg)] text-[var(--hero-foreground)] shadow-[var(--shadow)]">
+        <div className="grid gap-0 lg:grid-cols-[1fr_340px]">
+          <div className="p-6 md:p-8">
+            <p className="text-xs font-black uppercase text-[var(--primary)]">Approval-first workspace</p>
+            <h2 className="mt-3 max-w-3xl text-3xl font-black leading-tight text-balance md:text-5xl">
+              Create, review, and publish LinkedIn posts without losing control.
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)] md:text-base">
-              Generate drafts with AI, approve the final version, and publish with logs that make the workflow easy to trust.
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--hero-muted)] md:text-base">
+              Every generated post becomes a draft first. Edit the copy, approve the final version, schedule it, and keep a publish record for each post.
             </p>
-          </div>
-          <div className="rounded-[8px] border border-[var(--border)] bg-white p-4">
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-[8px] bg-[var(--primary-soft)] text-[var(--primary)]">
-                <CheckCircle2 className="h-5 w-5" />
-              </span>
-              <div>
-                <div className="font-black">{linkedin.status.data?.connected ? "LinkedIn connected" : "Connect LinkedIn"}</div>
-                <div className="text-sm text-[var(--muted-foreground)]">Required before publishing</div>
-              </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/dashboard/generate"><Button>Generate draft</Button></Link>
+              <Link href="/dashboard/drafts"><Button variant="outline" className="border-white/25 bg-white/10 text-white hover:bg-white/15">Review drafts</Button></Link>
             </div>
-            <Link href="/dashboard/settings" className="mt-4 block">
-              <Button variant="outline" className="w-full">Manage connection</Button>
-            </Link>
+          </div>
+          <div className="border-t border-white/10 p-5 lg:border-l lg:border-t-0">
+            <div className="rounded-[8px] border border-white/10 bg-white/[0.06] p-5">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-[8px] bg-[var(--primary)] text-[var(--primary-foreground)]">
+                  <CheckCircle2 className="h-5 w-5" />
+                </span>
+                <div>
+                  <div className="font-black">{linkedin.status.data?.connected ? "LinkedIn connected" : "Connect LinkedIn"}</div>
+                  <div className="text-sm text-white/62">Required before publishing</div>
+                </div>
+              </div>
+              <Link href="/dashboard/settings" className="mt-5 block">
+                <Button variant="outline" className="w-full border-white/25 bg-white text-[#101815] hover:bg-white/92">Manage connection</Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -58,17 +64,7 @@ export default function DashboardPage() {
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
-            <Card key={metric.label}>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-3xl font-black">{metric.value}</div>
-                  <div className="mt-1 text-sm font-semibold text-[var(--muted-foreground)]">{metric.label}</div>
-                </div>
-                <span className={`grid h-12 w-12 place-items-center rounded-[8px] ${metric.tone}`}>
-                  <Icon className="h-5 w-5" />
-                </span>
-              </div>
-            </Card>
+            <StatusCard key={metric.label} {...metric} icon={Icon} />
           );
         })}
       </div>

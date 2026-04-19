@@ -11,7 +11,7 @@ export function DraftTable({ drafts }: { drafts: Draft[] }) {
     <>
       <div className="grid gap-3 md:hidden">
         {drafts.map((draft) => (
-          <Link key={draft.id} href={`/dashboard/drafts/${draft.id}`} className="rounded-[8px] border border-[var(--border)] bg-white p-4 shadow-sm">
+          <Link key={draft.id} href={`/dashboard/drafts/${draft.id}`} className="rounded-[8px] border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-sm)]">
             <div className="flex items-start justify-between gap-3">
               <h3 className="min-w-0 text-base font-black leading-6">{draft.topic}</h3>
               <Badge>{draft.status}</Badge>
@@ -21,7 +21,7 @@ export function DraftTable({ drafts }: { drafts: Draft[] }) {
           </Link>
         ))}
       </div>
-      <div className="hidden overflow-hidden rounded-[8px] border border-[var(--border)] bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-[8px] border border-[var(--border)] bg-white shadow-[var(--shadow-sm)] md:block">
         <Table>
         <thead>
           <tr>
@@ -33,15 +33,17 @@ export function DraftTable({ drafts }: { drafts: Draft[] }) {
         </thead>
         <tbody>
           {drafts.map((draft) => (
-            <tr key={draft.id} className="transition hover:bg-[#f8fbf9]">
+            <tr key={draft.id} className="transition hover:bg-[var(--card-muted)]">
               <Td>
-                <div className="max-w-lg font-semibold">{draft.topic}</div>
-                <div className="mt-1 line-clamp-2 text-xs text-[var(--muted-foreground)]">{draft.content}</div>
+                <div className="max-w-lg font-black">{draft.topic}</div>
+                <div className="mt-1 line-clamp-2 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
+                  {draft.content || "Waiting for generated content"}
+                </div>
               </Td>
               <Td>
                 <Badge>{draft.status}</Badge>
               </Td>
-              <Td>{new Date(draft.updatedAt).toLocaleString()}</Td>
+              <Td className="text-sm text-[var(--muted-foreground)]">{new Date(draft.updatedAt).toLocaleString()}</Td>
               <Td>
                 <Link href={`/dashboard/drafts/${draft.id}`}>
                   <Button variant="outline">Open</Button>

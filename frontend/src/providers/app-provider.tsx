@@ -2,13 +2,15 @@
 
 import { Toaster } from "sonner";
 import { QueryProvider } from "./query-provider";
+import { ThemeProvider } from "./theme-provider";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
-    <QueryProvider>
-      {children}
-      <Toaster position="top-right" richColors />
-    </QueryProvider>
+    <ThemeProvider>
+      <QueryProvider>
+        {children}
+        <Toaster position="top-right" richColors />
+      </QueryProvider>
+    </ThemeProvider>
   );
 }
-

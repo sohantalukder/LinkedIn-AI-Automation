@@ -39,16 +39,17 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-screen bg-[var(--background)] lg:grid-cols-[1fr_520px]">
-      <section className="relative hidden overflow-hidden bg-[#10241e] text-white lg:block">
+      <section className="relative hidden overflow-hidden bg-[var(--hero-bg)] text-[var(--hero-foreground)] lg:block">
         <img
           src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80"
           alt="People collaborating around laptops"
           className="absolute inset-0 h-full w-full object-cover opacity-42"
         />
-        <div className="absolute inset-0 bg-[#10241e]/70" />
+        <div className="absolute inset-0 bg-black/62" />
         <div className="relative flex h-full flex-col justify-end p-12">
-          <p className="text-sm font-black uppercase text-[#8fe3cf]">LinkedFlow</p>
-          <h1 className="mt-3 max-w-xl text-5xl font-black leading-tight text-balance">Return to drafts that wait for your approval.</h1>
+          <p className="text-sm font-black uppercase text-[var(--primary)]">LinkedFlow</p>
+          <h1 className="mt-3 max-w-xl text-5xl font-black leading-tight text-balance">Return to a workspace built around review, not autopilot.</h1>
+          <p className="mt-4 max-w-md leading-7 text-[var(--hero-muted)]">Drafts, approvals, schedules, and LinkedIn status all stay in one calm workflow.</p>
         </div>
       </section>
       <section className="grid place-items-center px-4 py-10">

@@ -36,30 +36,35 @@ export function GenerateForm() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <Card>
-        <CardHeader>
-          <p className="text-sm font-black uppercase text-[var(--primary)]">New post</p>
-          <CardTitle>Generate a ready-to-review draft</CardTitle>
-          <CardDescription>Start with a topic. The backend creates content, CTA, hashtags, and an image.</CardDescription>
-        </CardHeader>
-        <form onSubmit={form.handleSubmit(submit)} className="grid gap-5">
-        <div className="space-y-2">
-          <Label htmlFor="topic">Topic</Label>
-          <Input id="topic" placeholder="How AI saves time for LinkedIn creators" {...form.register("topic")} />
-          {form.formState.errors.topic ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.topic.message}</p> : null}
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <Card className="overflow-hidden p-0">
+        <div className="border-b border-[var(--border)] bg-white p-5 md:p-7">
+          <p className="text-sm font-black uppercase text-[var(--primary)]">AI post generator</p>
+          <h2 className="mt-2 max-w-2xl text-3xl font-black leading-tight text-balance md:text-4xl">
+            Write a focused brief. Get a complete draft.
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)]">
+            Add the topic, audience, tone, and business goal. LinkedFlow will create the post, CTA, hashtags, image prompt, and generated image.
+          </p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="audience">Audience</Label>
-            <Input id="audience" placeholder="Freelancers and agency owners" {...form.register("audience")} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="tone">Tone</Label>
-            <Input id="tone" placeholder="Professional and simple" {...form.register("tone")} />
-          </div>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="p-5 md:p-6">
+          <form onSubmit={form.handleSubmit(submit)} className="grid gap-5">
+            <div className="space-y-2">
+              <Label htmlFor="topic">Topic</Label>
+              <Input id="topic" placeholder="Example: How AI saves time for LinkedIn content creators" {...form.register("topic")} />
+              {form.formState.errors.topic ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.topic.message}</p> : null}
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="audience">Audience</Label>
+                <Input id="audience" placeholder="Freelancers, founders, agency owners" {...form.register("audience")} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="tone">Tone</Label>
+                <Input id="tone" placeholder="Clear, practical, confident" {...form.register("tone")} />
+              </div>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="goal">Goal</Label>
             <Input id="goal" placeholder="Get demo inquiries" {...form.register("goal")} />
@@ -72,17 +77,44 @@ export function GenerateForm() {
               <option value="long">Long</option>
             </Select>
           </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Button type="submit" disabled={mutation.isPending}>
+                {mutation.isPending ? "Generating..." : "Generate full draft"}
+              </Button>
+            <p className="text-sm text-[var(--muted-foreground)]">The result opens as a pending approval draft.</p>
+            </div>
+          </form>
         </div>
-        <Button type="submit" className="w-fit" disabled={mutation.isPending}>
-          {mutation.isPending ? "Generating..." : "Generate full draft"}
-        </Button>
-        </form>
       </Card>
-      <aside className="rounded-[8px] border border-[var(--border)] bg-[#f7faf8] p-5">
-        <h3 className="text-lg font-black">Good prompts work like a brief.</h3>
-        <div className="mt-4 space-y-4 text-sm leading-6 text-[var(--muted-foreground)]">
-          <p>Use a specific audience, a clear goal, and a tone you would actually use with a client or buyer.</p>
-          <p>Nothing publishes from this step. The generated draft waits for approval.</p>
+
+      <aside className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--hero-bg)] text-[var(--hero-foreground)] shadow-[var(--shadow)]">
+        <img
+          src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=80"
+          alt="Team reviewing content workflow"
+          className="h-44 w-full object-cover opacity-78"
+        />
+        <div className="p-5">
+          <p className="text-sm font-black uppercase text-[var(--primary)]">Before you generate</p>
+          <h3 className="mt-2 text-2xl font-black leading-tight text-balance">A sharper brief gives you a cleaner first draft.</h3>
+          <div className="mt-4 space-y-3 text-sm leading-6">
+            {[
+              "Name the audience clearly.",
+              "Use a business goal, not a vague outcome.",
+              "Choose a tone you would publish under your name."
+            ].map((item) => (
+              <div key={item} className="flex gap-3">
+                <span className="mt-2 h-2 w-2 shrink-0 rounded-[8px] bg-[var(--primary)]" />
+                <span className="text-[var(--hero-muted)]">{item}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 rounded-[8px] border border-white/10 bg-white/[0.06] p-4">
+            <p className="text-sm font-black uppercase text-[var(--primary)]">Approval rule</p>
+            <p className="mt-2 text-sm leading-6 text-[var(--hero-muted)]">
+            Generated content moves to pending approval. Publishing stays blocked until you approve.
+            </p>
+          </div>
         </div>
       </aside>
     </div>

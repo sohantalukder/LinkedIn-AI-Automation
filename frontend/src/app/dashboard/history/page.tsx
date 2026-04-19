@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api-client";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 import { Table, Td, Th } from "@/components/ui/table";
 
 export default function HistoryPage() {
@@ -15,21 +16,19 @@ export default function HistoryPage() {
 
   return (
     <div className="space-y-5">
-      <div className="page-band rounded-[8px] p-5 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-black uppercase text-[var(--primary)]">Publish record</p>
-          <h2 className="mt-1 text-3xl font-black">History</h2>
-          <p className="text-sm text-[var(--muted-foreground)]">Posted and failed drafts.</p>
-        </div>
+      <PageHeader
+        eyebrow="Publish record"
+        title="Track what happened after approval"
+        description="Review published posts, failed attempts, LinkedIn responses, and retry posts that need another publishing attempt."
+        actions={
         <Button
           variant="outline"
           onClick={() => history.refetch().then(() => toast.success("History refreshed"))}
         >
           Refresh
         </Button>
-      </div>
-      </div>
+        }
+      />
       {drafts.length ? (
         <div className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-white shadow-sm">
           <Table>
@@ -43,7 +42,7 @@ export default function HistoryPage() {
             </thead>
             <tbody>
               {drafts.map((draft) => (
-                <tr key={draft.id} className="transition hover:bg-[#f8fbf9]">
+                <tr key={draft.id} className="transition hover:bg-[var(--card-muted)]">
                   <Td className="font-semibold">{draft.topic}</Td>
                   <Td><Badge>{draft.status}</Badge></Td>
                   <Td>{new Date(draft.updatedAt).toLocaleString()}</Td>

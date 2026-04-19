@@ -39,16 +39,17 @@ export default function SignupPage() {
 
   return (
     <main className="grid min-h-screen bg-[var(--background)] lg:grid-cols-[1fr_520px]">
-      <section className="relative hidden overflow-hidden bg-[#10241e] text-white lg:block">
+      <section className="relative hidden overflow-hidden bg-[var(--hero-bg)] text-[var(--hero-foreground)] lg:block">
         <img
           src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80"
           alt="Professionals reviewing work together"
           className="absolute inset-0 h-full w-full object-cover opacity-42"
         />
-        <div className="absolute inset-0 bg-[#10241e]/70" />
+        <div className="absolute inset-0 bg-black/62" />
         <div className="relative flex h-full flex-col justify-end p-12">
-          <p className="text-sm font-black uppercase text-[#8fe3cf]">LinkedFlow</p>
+          <p className="text-sm font-black uppercase text-[var(--primary)]">LinkedFlow</p>
           <h1 className="mt-3 max-w-xl text-5xl font-black leading-tight text-balance">Build a posting workflow with a human checkpoint.</h1>
+          <p className="mt-4 max-w-md leading-7 text-[var(--hero-muted)]">Generate faster while keeping final say over every post that reaches LinkedIn.</p>
         </div>
       </section>
       <section className="grid place-items-center px-4 py-10">
