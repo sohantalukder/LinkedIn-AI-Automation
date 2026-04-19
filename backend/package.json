@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "worker": "tsx src/workers/postPublisher.worker.ts",
     "schedule": "tsx src/jobs/processScheduledPosts.job.ts",
+    "scheduler": "tsx src/jobs/scheduler.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -52,4 +53,3 @@
     "vitest": "^3.1.1"
   }
 }
-

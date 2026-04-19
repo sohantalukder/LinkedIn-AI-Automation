@@ -37,6 +37,27 @@ export type Draft = {
   errorMessage?: string | null;
   createdAt: string;
   updatedAt: string;
+  generationLogs?: GenerationLog[];
+  publishLogs?: PublishLog[];
+};
+
+export type GenerationLog = {
+  id: string;
+  draftId: string;
+  contentModel?: string | null;
+  imageModel?: string | null;
+  requestSummary?: string | null;
+  resultSummary?: string | null;
+  createdAt: string;
+};
+
+export type PublishLog = {
+  id: string;
+  draftId: string;
+  requestPayload?: string | null;
+  responsePayload?: string | null;
+  statusCode?: number | null;
+  createdAt: string;
 };
 
 export type LinkedInStatus = {
@@ -52,4 +73,3 @@ export type GenerateFullPayload = {
   goal?: string;
   length: "short" | "medium" | "long";
 };
-

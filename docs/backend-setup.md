@@ -20,3 +20,11 @@ npm run lint
 npm test
 ```
 
+## Background Processes
+
+Run these as separate long-lived processes in production or local testing:
+
+```bash
+npm run worker
+npm run scheduler
+```

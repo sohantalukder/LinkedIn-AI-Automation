@@ -26,12 +26,29 @@ describe("linkedin publishing", () => {
     vi.clearAllMocks();
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 201,
-        text: vi.fn().mockResolvedValue("{}"),
-        headers: { get: vi.fn().mockReturnValue("urn:li:share:1") }
-      })
+      vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: vi.fn().mockResolvedValue({
+            value: {
+              uploadUrl: "https://upload.linkedin.test/image",
+              image: "urn:li:image:1"
+            }
+          })
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
+          headers: { get: vi.fn().mockReturnValue("image/png") }
+        })
+        .mockResolvedValueOnce({ ok: true })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 201,
+          text: vi.fn().mockResolvedValue("{}"),
+          headers: { get: vi.fn().mockReturnValue("urn:li:share:1") }
+        })
     );
   });
 
@@ -69,6 +86,6 @@ describe("linkedin publishing", () => {
 
     expect(result.status).toBe(DraftStatus.POSTED);
     expect(prismaMock.publishLog.create).toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 });
-

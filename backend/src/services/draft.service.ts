@@ -26,6 +26,18 @@ export async function getDraftForUser(userId: string, draftId: string) {
   return draft;
 }
 
+export async function getDraftDetailsForUser(userId: string, draftId: string) {
+  const draft = await prisma.draft.findFirst({
+    where: { id: draftId, userId },
+    include: {
+      generationLogs: { orderBy: { createdAt: "desc" } },
+      publishLogs: { orderBy: { createdAt: "desc" } }
+    }
+  });
+  if (!draft) throw new AppError("Draft not found", 404, "DRAFT_NOT_FOUND");
+  return draft;
+}
+
 export async function updateDraft(userId: string, draftId: string, input: UpdateDraftInput) {
   const draft = await getDraftForUser(userId, draftId);
   if (draft.status === DraftStatus.POSTED || draft.status === DraftStatus.SCHEDULED) {

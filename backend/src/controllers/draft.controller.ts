@@ -13,7 +13,7 @@ export async function list(req: Request, res: Response) {
 }
 
 export async function get(req: Request, res: Response) {
-  const draft = await draftService.getDraftForUser(req.user!.userId, String(req.params.id));
+  const draft = await draftService.getDraftDetailsForUser(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
 

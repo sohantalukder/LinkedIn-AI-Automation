@@ -7,9 +7,56 @@ function buildCommentary(draft: {
   content: string | null;
   hashtags: string | null;
   cta: string | null;
-  imageUrl: string | null;
 }) {
-  return [draft.content, draft.cta, draft.hashtags, draft.imageUrl].filter(Boolean).join("\n\n");
+  return [draft.content, draft.cta, draft.hashtags].filter(Boolean).join("\n\n");
+}
+
+async function uploadLinkedInImage(accessToken: string, ownerUrn: string, imageUrl: string) {
+  const initResponse = await fetch("https://api.linkedin.com/rest/images?action=initializeUpload", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      "LinkedIn-Version": "202405",
+      "X-Restli-Protocol-Version": "2.0.0"
+    },
+    body: JSON.stringify({
+      initializeUploadRequest: {
+        owner: ownerUrn
+      }
+    })
+  });
+
+  const initJson = (await initResponse.json()) as {
+    value?: {
+      uploadUrl?: string;
+      image?: string;
+    };
+  };
+
+  if (!initResponse.ok || !initJson.value?.uploadUrl || !initJson.value.image) {
+    throw new AppError("LinkedIn image upload initialization failed", 502, "LINKEDIN_IMAGE_INIT_FAILED");
+  }
+
+  const imageResponse = await fetch(imageUrl);
+  if (!imageResponse.ok) {
+    throw new AppError("Generated image could not be downloaded", 502, "IMAGE_DOWNLOAD_FAILED");
+  }
+
+  const uploadResponse = await fetch(initJson.value.uploadUrl, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": imageResponse.headers.get("content-type") ?? "image/png"
+    },
+    body: Buffer.from(await imageResponse.arrayBuffer())
+  });
+
+  if (!uploadResponse.ok) {
+    throw new AppError("LinkedIn image upload failed", 502, "LINKEDIN_IMAGE_UPLOAD_FAILED");
+  }
+
+  return initJson.value.image;
 }
 
 export async function publishDraftToLinkedIn(userId: string, draftId: string) {
@@ -22,9 +69,12 @@ export async function publishDraftToLinkedIn(userId: string, draftId: string) {
 
   const account = await prisma.linkedInAccount.findUnique({ where: { userId } });
   if (!account) throw new AppError("LinkedIn is not connected", 409, "LINKEDIN_NOT_CONNECTED");
+  const accessToken = decrypt(account.accessTokenEnc);
+  const author = `urn:li:person:${account.linkedinMemberId}`;
+  const imageUrn = draft.imageUrl ? await uploadLinkedInImage(accessToken, author, draft.imageUrl) : undefined;
 
   const payload = {
-    author: `urn:li:person:${account.linkedinMemberId}`,
+    author,
     commentary: buildCommentary(draft),
     visibility: "PUBLIC",
     distribution: {
@@ -33,13 +83,14 @@ export async function publishDraftToLinkedIn(userId: string, draftId: string) {
       thirdPartyDistributionChannels: []
     },
     lifecycleState: "PUBLISHED",
-    isReshareDisabledByAuthor: false
+    isReshareDisabledByAuthor: false,
+    ...(imageUrn ? { content: { media: { id: imageUrn } } } : {})
   };
 
   const response = await fetch("https://api.linkedin.com/rest/posts", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${decrypt(account.accessTokenEnc)}`,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
       "LinkedIn-Version": "202405",
       "X-Restli-Protocol-Version": "2.0.0"

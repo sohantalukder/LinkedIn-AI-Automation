@@ -1,28 +1,32 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, setAccessToken } from "@/lib/api-client";
+import { loginSchema, type LoginFormValues } from "@/lib/validators";
 import { useAuthStore } from "@/store/auth-store";
 
 export default function LoginPage() {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
   const [loading, setLoading] = useState(false);
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" }
+  });
 
-  async function submit(formData: FormData) {
+  async function submit(values: LoginFormValues) {
     setLoading(true);
     try {
-      const result = await api.login({
-        email: String(formData.get("email")),
-        password: String(formData.get("password"))
-      });
+      const result = await api.login(values);
       setAccessToken(result.accessToken);
       setUser(result.user);
       router.push("/dashboard");
@@ -40,16 +44,18 @@ export default function LoginPage() {
           <CardTitle>Sign in</CardTitle>
           <CardDescription>Continue to your LinkedIn workflow.</CardDescription>
         </CardHeader>
-        <form action={submit} className="space-y-4">
+        <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" required />
+            <Input id="email" type="email" {...form.register("email")} />
+            {form.formState.errors.email ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.email.message}</p> : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" required />
+            <Input id="password" type="password" {...form.register("password")} />
+            {form.formState.errors.password ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.password.message}</p> : null}
           </div>
-          <Button className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in..." : "Sign in"}
           </Button>
         </form>
@@ -60,4 +66,3 @@ export default function LoginPage() {
     </main>
   );
 }
-

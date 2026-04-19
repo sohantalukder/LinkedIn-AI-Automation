@@ -1,29 +1,32 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, setAccessToken } from "@/lib/api-client";
+import { signupSchema, type SignupFormValues } from "@/lib/validators";
 import { useAuthStore } from "@/store/auth-store";
 
 export default function SignupPage() {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
   const [loading, setLoading] = useState(false);
+  const form = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { name: "", email: "", password: "" }
+  });
 
-  async function submit(formData: FormData) {
+  async function submit(values: SignupFormValues) {
     setLoading(true);
     try {
-      const result = await api.signup({
-        name: String(formData.get("name")),
-        email: String(formData.get("email")),
-        password: String(formData.get("password"))
-      });
+      const result = await api.signup(values);
       setAccessToken(result.accessToken);
       setUser(result.user);
       router.push("/dashboard");
@@ -41,20 +44,23 @@ export default function SignupPage() {
           <CardTitle>Create account</CardTitle>
           <CardDescription>Start generating approval-ready LinkedIn drafts.</CardDescription>
         </CardHeader>
-        <form action={submit} className="space-y-4">
+        <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" required />
+            <Input id="name" {...form.register("name")} />
+            {form.formState.errors.name ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.name.message}</p> : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" required />
+            <Input id="email" type="email" {...form.register("email")} />
+            {form.formState.errors.email ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.email.message}</p> : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" minLength={8} required />
+            <Input id="password" type="password" {...form.register("password")} />
+            {form.formState.errors.password ? <p className="text-sm text-[var(--accent)]">{form.formState.errors.password.message}</p> : null}
           </div>
-          <Button className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Creating account..." : "Create account"}
           </Button>
         </form>
@@ -65,4 +71,3 @@ export default function SignupPage() {
     </main>
   );
 }
-

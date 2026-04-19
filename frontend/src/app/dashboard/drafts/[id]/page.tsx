@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ import { useDraft, useDraftActions } from "@/hooks/useDrafts";
 
 export default function DraftDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const draftQuery = useDraft(params.id);
   const actions = useDraftActions(params.id);
   const draft = draftQuery.data;
@@ -139,10 +141,60 @@ export default function DraftDetailPage() {
             >
               Reject
             </Button>
+            <Button
+              variant="danger"
+              onClick={async () => {
+                try {
+                  await api.deleteDraft(draft.id);
+                  toast.success("Draft deleted");
+                  router.push("/dashboard/drafts");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Delete failed");
+                }
+              }}
+            >
+              Delete draft
+            </Button>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Logs</CardTitle>
+            <CardDescription>Generation and publish activity.</CardDescription>
+          </CardHeader>
+          <div className="space-y-4 text-sm">
+            <div>
+              <h3 className="font-bold">Generation</h3>
+              {draft.generationLogs?.length ? (
+                <ul className="mt-2 space-y-2 text-[var(--muted-foreground)]">
+                  {draft.generationLogs.map((log) => (
+                    <li key={log.id} className="rounded-[8px] bg-[var(--muted)] p-3">
+                      {new Date(log.createdAt).toLocaleString()} · {log.contentModel || log.imageModel || "generation"}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-[var(--muted-foreground)]">No generation logs yet.</p>
+              )}
+            </div>
+            <div>
+              <h3 className="font-bold">Publish</h3>
+              {draft.publishLogs?.length ? (
+                <ul className="mt-2 space-y-2 text-[var(--muted-foreground)]">
+                  {draft.publishLogs.map((log) => (
+                    <li key={log.id} className="rounded-[8px] bg-[var(--muted)] p-3">
+                      {new Date(log.createdAt).toLocaleString()} · HTTP {log.statusCode ?? "unknown"}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-[var(--muted-foreground)]">No publish logs yet.</p>
+              )}
+            </div>
           </div>
         </Card>
       </aside>
     </div>
   );
 }
-
