@@ -38,6 +38,14 @@ export async function generateFullDraft(userId: string, input: GenerateFullInput
   });
 }
 
+export async function generateContentOnly(input: GenerateFullInput) {
+  return generateLinkedInContent(input);
+}
+
+export async function generateImageOnly(imagePrompt: string) {
+  return { imageUrl: await generateImageUrl(imagePrompt) };
+}
+
 export async function regenerateDraftContent(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
   const generated = await generateLinkedInContent({

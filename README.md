@@ -15,6 +15,7 @@ cd backend
 cp .env.example .env
 npm install
 npm run prisma:generate
+npm run prisma:migrate
 npm run dev
 ```
 
@@ -27,4 +28,3 @@ The API mounts routes under `/api/v1`.
 3. Generate a full draft.
 4. Approve the draft.
 5. Publish now or schedule it.
-

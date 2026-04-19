@@ -1,4 +1,10 @@
-# Frontend Placeholder
+# Frontend
 
-This milestone is backend-first. The planned frontend is a Next.js App Router app with shadcn/ui, TanStack Query, React Hook Form, Zod, and protected dashboard screens.
+Next.js App Router dashboard for generating, approving, scheduling, and publishing LinkedIn drafts.
+
+```bash
+cp .env.local.example .env.local
+npm install
+npm run dev
+```
 

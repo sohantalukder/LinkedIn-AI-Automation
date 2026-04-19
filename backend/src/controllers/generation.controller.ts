@@ -1,10 +1,22 @@
 import type { Request, Response } from "express";
 import {
+  generateContentOnly,
   generateFullDraft,
+  generateImageOnly,
   regenerateDraftContent,
   regenerateDraftImage
 } from "../services/generation.service.js";
 import { sendSuccess } from "../utils/apiResponse.js";
+
+export async function generateContent(req: Request, res: Response) {
+  const content = await generateContentOnly(req.body);
+  return sendSuccess(res, content);
+}
+
+export async function generateImage(req: Request, res: Response) {
+  const image = await generateImageOnly(req.body.imagePrompt);
+  return sendSuccess(res, image);
+}
 
 export async function generateFull(req: Request, res: Response) {
   const draft = await generateFullDraft(req.user!.userId, req.body);

@@ -8,5 +8,12 @@ export const generateFullSchema = z.object({
   length: z.enum(["short", "medium", "long"]).default("medium")
 });
 
-export type GenerateFullInput = z.infer<typeof generateFullSchema>;
+export const generateContentSchema = generateFullSchema;
 
+export const generateImageSchema = z.object({
+  imagePrompt: z.string().min(3).max(1000)
+});
+
+export type GenerateFullInput = z.infer<typeof generateFullSchema>;
+export type GenerateContentInput = z.infer<typeof generateContentSchema>;
+export type GenerateImageInput = z.infer<typeof generateImageSchema>;

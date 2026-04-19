@@ -7,5 +7,5 @@ coverage/
 .turbo/
 .next/
 *.log
+*.tsbuildinfo
 .DS_Store
-
