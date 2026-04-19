@@ -1,9 +1,9 @@
 export function EmptyState({ title, text }: { title: string; text: string }) {
   return (
-    <div className="rounded-[8px] border border-dashed border-[var(--border)] bg-white p-8 text-center">
-      <h3 className="text-lg font-bold">{title}</h3>
-      <p className="mt-2 text-sm text-[var(--muted-foreground)]">{text}</p>
+    <div className="rounded-[8px] border border-dashed border-[var(--border)] bg-white px-5 py-10 text-center shadow-sm">
+      <div className="mx-auto mb-4 h-1.5 w-16 rounded-[8px] bg-[var(--primary)]" />
+      <h3 className="text-xl font-black">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{text}</p>
     </div>
   );
 }
-

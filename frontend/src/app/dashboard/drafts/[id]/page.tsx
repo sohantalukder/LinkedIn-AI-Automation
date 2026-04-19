@@ -1,7 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -44,21 +43,28 @@ export default function DraftDetailPage() {
   if (!draft) return <p>Draft not found.</p>;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+    <div className="space-y-6">
+      <section className="page-band rounded-[8px] p-5 md:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-black uppercase text-[var(--primary)]">Draft review</p>
+            <h2 className="mt-1 max-w-4xl text-3xl font-black leading-tight text-balance">{draft.topic}</h2>
+            <p className="mt-2 text-sm text-[var(--muted-foreground)]">{draft.audience || "General audience"}</p>
+          </div>
+          <Badge>{draft.status}</Badge>
+        </div>
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
       <Card>
         <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <CardTitle>{draft.topic}</CardTitle>
-              <CardDescription>{draft.audience || "General audience"}</CardDescription>
-            </div>
-            <Badge>{draft.status}</Badge>
-          </div>
+          <CardTitle>Edit draft</CardTitle>
+          <CardDescription>Make the post sound right before approval.</CardDescription>
         </CardHeader>
-        <form action={save} className="space-y-4">
+        <form action={save} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="content">Content</Label>
-            <Textarea id="content" name="content" defaultValue={draft.content ?? ""} />
+            <Textarea id="content" name="content" defaultValue={draft.content ?? ""} className="min-h-72" />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -78,16 +84,18 @@ export default function DraftDetailPage() {
         </form>
       </Card>
 
-      <aside className="space-y-4">
-        <Card>
+      <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+        <Card className="overflow-hidden p-0">
+          <div className="p-5 md:p-6">
           <CardHeader>
             <CardTitle>Preview</CardTitle>
             <CardDescription>Approve before scheduling or publishing.</CardDescription>
           </CardHeader>
+          </div>
           {draft.imageUrl ? (
-            <img src={draft.imageUrl} alt={draft.imagePrompt ?? draft.topic} className="mb-4 aspect-square w-full rounded-[8px] object-cover" />
+            <img src={draft.imageUrl} alt={draft.imagePrompt ?? draft.topic} className="aspect-square w-full object-cover" />
           ) : null}
-          <div className="whitespace-pre-wrap rounded-[8px] bg-[var(--muted)] p-4 text-sm">
+          <div className="m-5 whitespace-pre-wrap rounded-[8px] bg-[var(--muted)] p-4 text-sm leading-6 md:m-6">
             {[draft.content, draft.cta, draft.hashtags].filter(Boolean).join("\n\n")}
           </div>
         </Card>
@@ -96,7 +104,7 @@ export default function DraftDetailPage() {
           <CardHeader>
             <CardTitle>Actions</CardTitle>
           </CardHeader>
-          <div className="grid gap-2">
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
             <Button
               variant="secondary"
               disabled={actions.regenerateContent.isPending}
@@ -129,7 +137,7 @@ export default function DraftDetailPage() {
                 const value = String(formData.get("scheduledAt"));
                 actions.schedule.mutate(new Date(value).toISOString(), { onSuccess: () => toast.success("Draft scheduled") });
               }}
-              className="grid gap-2"
+              className="grid gap-2 sm:col-span-2 xl:col-span-1"
             >
               <Input name="scheduledAt" type="datetime-local" required />
               <Button variant="outline" disabled={actions.schedule.isPending}>Schedule</Button>
@@ -195,6 +203,7 @@ export default function DraftDetailPage() {
           </div>
         </Card>
       </aside>
+      </div>
     </div>
   );
 }

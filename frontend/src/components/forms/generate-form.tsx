@@ -36,12 +36,14 @@ export function GenerateForm() {
   }
 
   return (
-    <Card className="max-w-3xl">
-      <CardHeader>
-        <CardTitle>Generate draft</CardTitle>
-        <CardDescription>Start with a topic. The backend creates content, CTA, hashtags, and an image.</CardDescription>
-      </CardHeader>
-      <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
+    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <Card>
+        <CardHeader>
+          <p className="text-sm font-black uppercase text-[var(--primary)]">New post</p>
+          <CardTitle>Generate a ready-to-review draft</CardTitle>
+          <CardDescription>Start with a topic. The backend creates content, CTA, hashtags, and an image.</CardDescription>
+        </CardHeader>
+        <form onSubmit={form.handleSubmit(submit)} className="grid gap-5">
         <div className="space-y-2">
           <Label htmlFor="topic">Topic</Label>
           <Input id="topic" placeholder="How AI saves time for LinkedIn creators" {...form.register("topic")} />
@@ -74,7 +76,15 @@ export function GenerateForm() {
         <Button type="submit" className="w-fit" disabled={mutation.isPending}>
           {mutation.isPending ? "Generating..." : "Generate full draft"}
         </Button>
-      </form>
-    </Card>
+        </form>
+      </Card>
+      <aside className="rounded-[8px] border border-[var(--border)] bg-[#f7faf8] p-5">
+        <h3 className="text-lg font-black">Good prompts work like a brief.</h3>
+        <div className="mt-4 space-y-4 text-sm leading-6 text-[var(--muted-foreground)]">
+          <p>Use a specific audience, a clear goal, and a tone you would actually use with a client or buyer.</p>
+          <p>Nothing publishes from this step. The generated draft waits for approval.</p>
+        </div>
+      </aside>
+    </div>
   );
 }

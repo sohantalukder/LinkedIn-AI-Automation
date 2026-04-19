@@ -12,10 +12,12 @@ export default function DraftsPage() {
   const data = drafts.data ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-5">
+      <div className="page-band rounded-[8px] p-5 md:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-black">Drafts</h2>
+          <p className="text-sm font-black uppercase text-[var(--primary)]">Draft library</p>
+          <h2 className="mt-1 text-3xl font-black">Drafts</h2>
           <p className="text-sm text-[var(--muted-foreground)]">Review, approve, regenerate, schedule, or publish.</p>
         </div>
         <Select className="w-56" value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -26,9 +28,9 @@ export default function DraftsPage() {
           <option value="POSTED">Posted</option>
           <option value="FAILED">Failed</option>
         </Select>
+        </div>
       </div>
       {data.length ? <DraftTable drafts={data} /> : <EmptyState title="No drafts found" text="Try a different status filter or generate a new draft." />}
     </div>
   );
 }
-

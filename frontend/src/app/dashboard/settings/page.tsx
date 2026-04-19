@@ -15,6 +15,12 @@ export default function SettingsPage() {
   const linkedin = useLinkedIn();
 
   return (
+    <div className="space-y-6">
+      <section className="page-band rounded-[8px] p-5 md:p-6">
+        <p className="text-sm font-black uppercase text-[var(--primary)]">Workspace settings</p>
+        <h2 className="mt-1 text-3xl font-black">Account and LinkedIn</h2>
+        <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Manage your profile and publishing connection.</p>
+      </section>
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
@@ -68,6 +74,6 @@ export default function SettingsPage() {
         </div>
       </Card>
     </div>
+    </div>
   );
 }
-

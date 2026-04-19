@@ -14,10 +14,12 @@ export default function HistoryPage() {
   const drafts = history.data ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
+    <div className="space-y-5">
+      <div className="page-band rounded-[8px] p-5 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-black">History</h2>
+          <p className="text-sm font-black uppercase text-[var(--primary)]">Publish record</p>
+          <h2 className="mt-1 text-3xl font-black">History</h2>
           <p className="text-sm text-[var(--muted-foreground)]">Posted and failed drafts.</p>
         </div>
         <Button
@@ -27,8 +29,9 @@ export default function HistoryPage() {
           Refresh
         </Button>
       </div>
+      </div>
       {drafts.length ? (
-        <div className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-white">
+        <div className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-white shadow-sm">
           <Table>
             <thead>
               <tr>
@@ -40,7 +43,7 @@ export default function HistoryPage() {
             </thead>
             <tbody>
               {drafts.map((draft) => (
-                <tr key={draft.id}>
+                <tr key={draft.id} className="transition hover:bg-[#f8fbf9]">
                   <Td className="font-semibold">{draft.topic}</Td>
                   <Td><Badge>{draft.status}</Badge></Td>
                   <Td>{new Date(draft.updatedAt).toLocaleString()}</Td>
