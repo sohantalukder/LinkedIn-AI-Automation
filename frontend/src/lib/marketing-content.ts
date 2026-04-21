@@ -18,57 +18,57 @@ export const complianceNav: NavItem[] = [
 
 export const featureMatrix = [
   {
-    title: "Brief to full draft",
+    title: "Brief to draft package",
     description:
-      "Turn one topic brief into a complete post package with body copy, CTA, hashtags, and visual direction."
+      "Move from one input brief to post body, CTA, hashtag set, and visual direction in one run."
   },
   {
-    title: "Approval-first safety",
+    title: "Approval-first controls",
     description:
-      "Publishing stays blocked until an explicit approval is recorded, so your team keeps final control."
+      "Publish and schedule actions are blocked until explicit approval is recorded in draft state."
   },
   {
-    title: "Generate and regenerate",
+    title: "Fast regenerate loops",
     description:
-      "Refresh content and image separately, iterate quickly, and keep everything in one draft history."
+      "Refresh copy or image independently so teams can iterate without losing draft context."
   },
   {
-    title: "LinkedIn OAuth workflow",
+    title: "Official LinkedIn OAuth",
     description:
-      "Use official OAuth and member posting APIs with encrypted token storage and clear account status."
+      "Use LinkedIn member posting APIs with encrypted token storage and visible account status."
   },
   {
-    title: "Reliable scheduling",
+    title: "Queue-backed scheduling",
     description:
-      "Queue approved drafts, process due posts through workers, and capture each publish outcome."
+      "Queue approved drafts, process due jobs, and capture publish outcomes with retry support."
   },
   {
     title: "Operational visibility",
     description:
-      "Track generation logs, publish logs, retry history, and post status in one place."
+      "Track generation logs, publish logs, retry events, and current status in one workflow."
   }
 ];
 
 export const workflowTimeline = [
   {
     step: "01",
-    title: "Submit a focused brief",
-    description: "Add topic, audience, tone, and goal so generation stays useful and on-brand."
+    title: "Write the brief",
+    description: "Set topic, audience, tone, and goal to shape useful first-pass output."
   },
   {
     step: "02",
-    title: "Generate a full draft pack",
-    description: "Create content, CTA, hashtags, image prompt, and generated image in one pipeline."
+    title: "Generate draft package",
+    description: "Create content, CTA, hashtags, and visual step output in one guided action."
   },
   {
     step: "03",
     title: "Review and approve",
-    description: "Edit details and explicitly approve once the message is ready for your audience."
+    description: "Edit, tighten, and approve only when the final message is ready to publish."
   },
   {
     step: "04",
-    title: "Publish now or schedule",
-    description: "Send immediately or queue for a planned date while the worker handles delivery."
+    title: "Publish or schedule",
+    description: "Send immediately or queue delivery for later while workers handle execution."
   }
 ];
 
@@ -85,7 +85,7 @@ export const roadmapColumns = [
   },
   {
     label: "Next",
-    title: "Team collaboration depth",
+    title: "Team workflow depth",
     points: [
       "Role-based approvals",
       "Saved brand voice profiles",
@@ -104,4 +104,3 @@ export const roadmapColumns = [
     ]
   }
 ];
-

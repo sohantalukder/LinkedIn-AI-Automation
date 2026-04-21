@@ -23,19 +23,18 @@ export default function SecurityPage() {
   return (
     <PublicShell
       eyebrow="Security"
-      title="Security and control are part of the product workflow."
-      description="LinkedFlow is built around practical safeguards that keep your publishing process accountable from generation through delivery."
+      title="Security and control are core parts of the workflow."
+      description="LinkedFlow includes practical safeguards that keep your publishing process accountable from generation through delivery."
     >
       <div className="grid gap-4 md:grid-cols-3">
         {controls.map((item) => (
-          <article key={item.title} className="rounded-[8px] border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-sm)]">
+          <article key={item.title} className="hover-lift rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-sm)]">
             <item.icon className="h-5 w-5 text-[var(--primary)]" />
-            <h2 className="mt-3 text-2xl font-black leading-tight">{item.title}</h2>
-            <p className="mt-3 text-sm leading-7 text-[var(--muted-foreground)]">{item.detail}</p>
+            <h2 className="mt-3 text-2xl font-black leading-tight text-[var(--text-strong)]">{item.title}</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">{item.detail}</p>
           </article>
         ))}
       </div>
     </PublicShell>
   );
 }
-

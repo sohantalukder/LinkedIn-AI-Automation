@@ -6,18 +6,23 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants = {
-  primary: "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm hover:opacity-95",
-  secondary: "bg-[var(--muted)] text-[var(--foreground)] hover:opacity-90",
-  outline: "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-sm hover:bg-[var(--card-muted)]",
-  ghost: "text-[var(--foreground)] hover:bg-[var(--muted)]",
-  danger: "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm hover:opacity-95"
+  primary:
+    "border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-sm)] hover:-translate-y-px hover:brightness-[1.03] active:translate-y-0",
+  secondary:
+    "border border-[var(--border-default)] bg-[var(--surface-muted)] text-[var(--text-body)] hover:-translate-y-px hover:bg-[var(--surface-raised)] active:translate-y-0",
+  outline:
+    "border border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-body)] shadow-[var(--shadow-sm)] hover:-translate-y-px hover:bg-[var(--surface-raised)] hover:border-[var(--border-strong)] active:translate-y-0",
+  ghost:
+    "border border-transparent text-[var(--text-body)] hover:bg-[var(--surface-muted)] active:bg-[var(--surface-raised)]",
+  danger:
+    "border border-transparent bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[var(--shadow-sm)] hover:-translate-y-px hover:brightness-[1.03] active:translate-y-0"
 };
 
 export function Button({ className, variant = "primary", ...props }: ButtonProps) {
   return (
     <button
       className={cn(
-        "focus-ring inline-flex min-h-11 items-center justify-center rounded-[8px] px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60",
+        "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 py-2 text-sm font-bold transition-[transform,background-color,color,border-color,box-shadow,opacity,filter] duration-[var(--motion-fast)] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0",
         variants[variant],
         className
       )}

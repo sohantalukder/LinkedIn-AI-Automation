@@ -7,6 +7,7 @@ import { Button } from "./button";
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
+  const label = isDark ? "Dark" : "Light";
 
   return (
     <Button
@@ -17,7 +18,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={`Switch to ${isDark ? "light" : "dark"} mode`}
     >
       {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-      <span className="ml-2 hidden sm:inline">{isDark ? "Dark" : "Light"}</span>
+      <span className="hidden sm:inline">{label}</span>
     </Button>
   );
 }

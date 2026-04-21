@@ -40,24 +40,31 @@ export default function DraftDetailPage() {
     }
   }
 
-  if (draftQuery.isLoading) return <p className="text-sm text-[var(--muted-foreground)]">Loading draft...</p>;
-  if (!draft) return <p>Draft not found.</p>;
+  if (draftQuery.isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="h-36 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-sm)]" />
+        <div className="h-72 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-sm)]" />
+      </div>
+    );
+  }
+  if (!draft) return <p className="text-sm text-[var(--text-muted)]">Draft not found.</p>;
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Draft review"
         title={draft.topic}
-        description={`Audience: ${draft.audience || "General audience"}. Edit the copy, approve the final version, or schedule it for LinkedIn.`}
+        description={`Audience: ${draft.audience || "General audience"}. Edit copy, run approval, then publish now or schedule.`}
         actions={<Badge>{draft.status}</Badge>}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
       <Card className="p-0">
-        <div className="border-b border-[var(--border)] p-5 md:p-6">
+        <div className="border-b border-[var(--border-default)] p-5 md:p-6">
         <CardHeader>
           <CardTitle>Edit draft</CardTitle>
-          <CardDescription>Refine the message, CTA, hashtags, and image prompt before approval.</CardDescription>
+          <CardDescription>Refine message, CTA, hashtags, and visual prompt before approval.</CardDescription>
         </CardHeader>
         </div>
         <div className="p-5 md:p-6">
@@ -89,19 +96,24 @@ export default function DraftDetailPage() {
         <Card className="overflow-hidden p-0">
           <div className="p-5 md:p-6">
           <CardHeader>
-            <CardTitle>Preview</CardTitle>
+            <CardTitle>Live preview</CardTitle>
             <CardDescription>Approve before scheduling or publishing.</CardDescription>
           </CardHeader>
           </div>
           {draft.imageUrl ? (
             <img src={draft.imageUrl} alt={draft.imagePrompt ?? draft.topic} className="aspect-square w-full object-cover" />
           ) : null}
-          <div className="m-5 rounded-[8px] border border-[var(--border)] bg-[var(--card-muted)] p-4 text-sm leading-6 shadow-sm md:m-6">
+          {!draft.imageUrl ? (
+            <div className="mx-5 rounded-[8px] border border-dashed border-[var(--border-default)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--text-muted)] md:mx-6">
+              No image attached for this draft.
+            </div>
+          ) : null}
+          <div className="m-5 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-muted)] p-4 text-sm leading-6 shadow-sm md:m-6">
             <div className="whitespace-pre-wrap">{[draft.content, draft.cta, draft.hashtags].filter(Boolean).join("\n\n")}</div>
           </div>
         </Card>
 
-        <Card className="space-y-3 border-[var(--border)] bg-[var(--card-muted)]">
+        <Card className="space-y-3 border-[var(--border-default)] bg-[var(--surface-raised)]">
           <CardHeader>
             <CardTitle>Approval actions</CardTitle>
             <CardDescription>Publishing stays blocked until this draft is approved.</CardDescription>
@@ -171,35 +183,35 @@ export default function DraftDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle>Logs</CardTitle>
-            <CardDescription>Generation and publish activity.</CardDescription>
+            <CardDescription>Generation and publish activity history.</CardDescription>
           </CardHeader>
           <div className="space-y-4 text-sm">
             <div>
               <h3 className="font-bold">Generation</h3>
               {draft.generationLogs?.length ? (
-                <ul className="mt-2 space-y-2 text-[var(--muted-foreground)]">
+                <ul className="mt-2 space-y-2 text-[var(--text-muted)]">
                   {draft.generationLogs.map((log) => (
-                    <li key={log.id} className="rounded-[8px] bg-[var(--muted)] p-3">
+                    <li key={log.id} className="rounded-[8px] bg-[var(--surface-muted)] p-3">
                       {new Date(log.createdAt).toLocaleString()} · {log.contentModel || log.imageModel || "generation"}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-[var(--muted-foreground)]">No generation logs yet.</p>
+                <p className="mt-2 text-[var(--text-muted)]">No generation logs yet.</p>
               )}
             </div>
             <div>
               <h3 className="font-bold">Publish</h3>
               {draft.publishLogs?.length ? (
-                <ul className="mt-2 space-y-2 text-[var(--muted-foreground)]">
+                <ul className="mt-2 space-y-2 text-[var(--text-muted)]">
                   {draft.publishLogs.map((log) => (
-                    <li key={log.id} className="rounded-[8px] bg-[var(--muted)] p-3">
+                    <li key={log.id} className="rounded-[8px] bg-[var(--surface-muted)] p-3">
                       {new Date(log.createdAt).toLocaleString()} · HTTP {log.statusCode ?? "unknown"}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-[var(--muted-foreground)]">No publish logs yet.</p>
+                <p className="mt-2 text-[var(--text-muted)]">No publish logs yet.</p>
               )}
             </div>
           </div>

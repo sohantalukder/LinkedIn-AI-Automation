@@ -4,11 +4,11 @@ import { complianceNav, productNav } from "@/lib/marketing-content";
 export function PublicFooter() {
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--footer-bg)] px-6 py-12 text-[var(--footer-foreground)]">
-      <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-4">
+      <div className="section-wrap grid gap-8 md:grid-cols-4">
         <div>
           <p className="text-lg font-black text-white">LinkedFlow</p>
           <p className="mt-3 text-sm leading-7">
-            AI-assisted LinkedIn drafting with explicit approval controls, scheduling, and reliable publishing logs.
+            Operator-grade LinkedIn workflow with explicit approvals, scheduling reliability, and publishing traceability.
           </p>
         </div>
         <div>
@@ -41,6 +41,11 @@ export function PublicFooter() {
                 Dashboard
               </Link>
             </li>
+            <li>
+              <Link href="/security" className="hover:text-white">
+                Security posture
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -59,4 +64,3 @@ export function PublicFooter() {
     </footer>
   );
 }
-

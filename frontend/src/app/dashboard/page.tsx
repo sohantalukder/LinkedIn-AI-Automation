@@ -19,14 +19,14 @@ export default function DashboardPage() {
   const failed = data.filter((draft) => draft.status === "FAILED").length;
   const metrics = [
     { label: "Awaiting approval", value: pending, helper: "review queue", icon: ShieldCheck, tone: "bg-[var(--primary-soft)] text-[var(--primary)]" },
-    { label: "Scheduled posts", value: scheduled, helper: "ready to publish", icon: CalendarClock, tone: "bg-[var(--card-muted)] text-[var(--signal)]" },
-    { label: "Published", value: posted, helper: "live on LinkedIn", icon: Send, tone: "bg-[var(--card-muted)] text-[var(--success)]" },
-    { label: "Needs attention", value: failed, helper: "retry available", icon: FileWarning, tone: "bg-[var(--card-muted)] text-[var(--accent)]" }
+    { label: "Scheduled posts", value: scheduled, helper: "ready to publish", icon: CalendarClock, tone: "bg-[var(--signal-surface)] text-[var(--signal)]" },
+    { label: "Published", value: posted, helper: "live on linkedin", icon: Send, tone: "bg-[var(--success-surface)] text-[var(--success)]" },
+    { label: "Needs attention", value: failed, helper: "retry available", icon: FileWarning, tone: "bg-[var(--danger-surface)] text-[var(--accent)]" }
   ];
 
   return (
     <div className="space-y-7">
-      <section className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--hero-bg)] text-[var(--hero-foreground)] shadow-[var(--shadow)]">
+      <section className="overflow-hidden rounded-[8px] border border-[var(--border-default)] bg-[var(--hero-bg)] text-[var(--hero-foreground)] shadow-[var(--shadow)]">
         <div className="grid gap-0 lg:grid-cols-[1fr_340px]">
           <div className="p-6 md:p-8">
             <p className="text-xs font-black uppercase text-[var(--primary)]">Approval-first workspace</p>
@@ -34,7 +34,7 @@ export default function DashboardPage() {
               Create, review, and publish LinkedIn posts without losing control.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--hero-muted)] md:text-base">
-              Every generated post becomes a draft first. Edit the copy, approve the final version, schedule it, and keep a publish record for each post.
+              Every generated post becomes a draft first. Edit, approve, schedule, and keep a publish record for each outcome.
             </p>
             <div className="mt-5 rounded-[8px] border border-white/12 bg-white/[0.06] p-4 lg:hidden">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -82,10 +82,17 @@ export default function DashboardPage() {
         })}
       </div>
 
+      <div className="rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] px-4 py-3 shadow-[var(--shadow-sm)]">
+        <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-muted)]">
+          <span className="rounded-[8px] bg-[var(--surface-muted)] px-2.5 py-1 font-bold text-[var(--text-body)]">Operator note</span>
+          Keep LinkedIn connected in settings before approving drafts for publish.
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-xl font-black">Recent drafts</h3>
-          <p className="text-sm text-[var(--muted-foreground)]">The newest work in your approval queue.</p>
+          <h3 className="text-xl font-black text-[var(--text-strong)]">Recent drafts</h3>
+          <p className="text-sm text-[var(--text-muted)]">Newest work in your approval queue.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/dashboard/generate"><Button>Generate draft</Button></Link>

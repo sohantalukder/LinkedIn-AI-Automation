@@ -19,18 +19,17 @@ export default function AboutPage() {
   return (
     <PublicShell
       eyebrow="About"
-      title="We built LinkedFlow for teams who need reliable execution, not just quick drafts."
-      description="LinkedFlow exists to help operators, founders, and content teams run a repeatable LinkedIn workflow with strong approval controls and production-friendly publishing tools."
+      title="Built for operators who need reliable execution, not just quick drafts."
+      description="LinkedFlow helps founders, agencies, and content teams run repeatable LinkedIn workflows with explicit approval controls."
     >
       <div className="space-y-4">
         {principles.map((principle) => (
-          <article key={principle.title} className="rounded-[8px] border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-sm)]">
-            <h2 className="text-2xl font-black leading-tight">{principle.title}</h2>
-            <p className="mt-3 text-sm leading-7 text-[var(--muted-foreground)]">{principle.text}</p>
+          <article key={principle.title} className="hover-lift rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-sm)]">
+            <h2 className="text-2xl font-black leading-tight text-[var(--text-strong)]">{principle.title}</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">{principle.text}</p>
           </article>
         ))}
       </div>
     </PublicShell>
   );
 }
-

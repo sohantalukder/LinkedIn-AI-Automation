@@ -24,17 +24,16 @@ export default function PrivacyPage() {
     <PublicShell
       eyebrow="Privacy"
       title="Privacy terms for operating LinkedFlow responsibly."
-      description="This summary explains what information is processed to run the product and how it supports generation, approval, and publishing workflows."
+      description="This summary explains what data is processed to run generation, approval, and publishing workflows."
     >
       <div className="space-y-4">
         {sections.map((section) => (
-          <article key={section.title} className="rounded-[8px] border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-sm)]">
-            <h2 className="text-2xl font-black leading-tight">{section.title}</h2>
-            <p className="mt-3 text-sm leading-7 text-[var(--muted-foreground)]">{section.text}</p>
+          <article key={section.title} className="hover-lift rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-sm)]">
+            <h2 className="text-2xl font-black leading-tight text-[var(--text-strong)]">{section.title}</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">{section.text}</p>
           </article>
         ))}
       </div>
     </PublicShell>
   );
 }
-

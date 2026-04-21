@@ -28,8 +28,8 @@ const themeInitScript = `
 `;
 
 export const metadata: Metadata = {
-  title: "LinkedIn AI Automation",
-  description: "Generate, approve, schedule, and publish LinkedIn posts."
+  title: "LinkedFlow",
+  description: "Generate, review, approve, schedule, and publish LinkedIn posts with operator-level control."
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

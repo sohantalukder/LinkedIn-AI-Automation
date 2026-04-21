@@ -16,17 +16,17 @@ export default function DraftsPage() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Draft library"
-        title="Review work before it goes live"
-        description="Filter drafts by status, open the preview, edit the copy, approve, schedule, or retry failed publishing."
+        title="Review and manage draft queue"
+        description="Filter by status, open draft detail, edit copy, approve, schedule, or retry failed publishing."
         actions={
-        <Select className="w-56" value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value="">All statuses</option>
-          <option value="PENDING_APPROVAL">Pending approval</option>
-          <option value="APPROVED">Approved</option>
-          <option value="SCHEDULED">Scheduled</option>
-          <option value="POSTED">Posted</option>
-          <option value="FAILED">Failed</option>
-        </Select>
+          <Select className="w-56" value={status} onChange={(event) => setStatus(event.target.value)}>
+            <option value="">All statuses</option>
+            <option value="PENDING_APPROVAL">Pending approval</option>
+            <option value="APPROVED">Approved</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="POSTED">Posted</option>
+            <option value="FAILED">Failed</option>
+          </Select>
         }
       />
       {data.length ? <DraftTable drafts={data} /> : <EmptyState title="No drafts found" text="Try a different status filter or generate a new draft." />}

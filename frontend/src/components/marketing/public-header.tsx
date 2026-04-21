@@ -11,17 +11,17 @@ type PublicHeaderProps = {
 };
 
 export function PublicHeader({ inverse = false, className }: PublicHeaderProps) {
-  const navClass = inverse ? "text-white/80 hover:text-white" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+  const navClass = inverse ? "text-white/80 hover:text-white" : "text-[var(--text-muted)] hover:text-[var(--text-strong)]";
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/86 backdrop-blur",
+        "sticky top-0 z-40 border-b border-[var(--border-default)] bg-[var(--surface-overlay)] backdrop-blur",
         inverse ? "border-white/12 bg-black/26 text-white" : "",
         className
       )}
     >
-      <div className="mx-auto max-w-7xl px-5 py-4">
+      <div className="section-wrap py-4">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-3 text-lg font-black">
             <span className="grid h-10 w-10 place-items-center rounded-[8px] bg-[var(--primary)] text-[var(--primary-foreground)]">
@@ -51,10 +51,20 @@ export function PublicHeader({ inverse = false, className }: PublicHeaderProps) 
             </Link>
           </div>
           <details className="relative sm:hidden">
-            <summary className={cn("list-none rounded-[8px] border p-2", inverse ? "border-white/30 bg-white/10" : "border-[var(--border)] bg-[var(--card)]")}>
+            <summary
+              className={cn(
+                "list-none rounded-[8px] border p-2",
+                inverse ? "border-white/30 bg-white/10" : "border-[var(--border-default)] bg-[var(--surface-base)]"
+              )}
+            >
               <Menu className="h-5 w-5" />
             </summary>
-            <div className={cn("absolute right-0 top-12 min-w-52 rounded-[8px] border p-3 shadow-[var(--shadow)]", inverse ? "border-white/20 bg-black/72" : "border-[var(--border)] bg-[var(--card)]")}>
+            <div
+              className={cn(
+                "absolute right-0 top-12 min-w-56 rounded-[8px] border p-3 shadow-[var(--shadow)]",
+                inverse ? "border-white/20 bg-black/72" : "border-[var(--border-default)] bg-[var(--surface-base)]"
+              )}
+            >
               <div className="space-y-1">
                 {productNav.map((item) => (
                   <Link key={item.href} href={item.href} className="block rounded-[8px] px-2 py-2 text-sm font-bold hover:bg-[var(--muted)]">
@@ -65,10 +75,10 @@ export function PublicHeader({ inverse = false, className }: PublicHeaderProps) 
                   Security
                 </Link>
               </div>
-              <div className="mt-2 flex items-center gap-2 border-t border-[var(--border)] pt-2">
+              <div className="mt-2 flex items-center gap-2 border-t border-[var(--border-default)] pt-2">
                 <ThemeToggle className="flex-1 justify-center" />
                 <Link href="/login">
-                  <Button variant="outline">Login</Button>
+                  <Button variant="outline">Sign in</Button>
                 </Link>
               </div>
             </div>
@@ -78,4 +88,3 @@ export function PublicHeader({ inverse = false, className }: PublicHeaderProps) 
     </header>
   );
 }
-

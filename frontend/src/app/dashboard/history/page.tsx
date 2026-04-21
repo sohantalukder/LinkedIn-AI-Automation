@@ -18,19 +18,16 @@ export default function HistoryPage() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Publish record"
-        title="Track what happened after approval"
-        description="Review published posts, failed attempts, LinkedIn responses, and retry posts that need another publishing attempt."
+        title="Track publish outcomes and retries"
+        description="Review successful posts, failed attempts, and rerun drafts that need another publish action."
         actions={
-        <Button
-          variant="outline"
-          onClick={() => history.refetch().then(() => toast.success("History refreshed"))}
-        >
-          Refresh
-        </Button>
+          <Button variant="outline" onClick={() => history.refetch().then(() => toast.success("History refreshed"))}>
+            Refresh
+          </Button>
         }
       />
       {drafts.length ? (
-        <div className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--card)] shadow-sm">
+        <div className="overflow-hidden rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-sm)]">
           <Table>
             <thead>
               <tr>
@@ -42,10 +39,10 @@ export default function HistoryPage() {
             </thead>
             <tbody>
               {drafts.map((draft) => (
-                <tr key={draft.id} className="transition hover:bg-[var(--card-muted)]">
-                  <Td className="font-semibold">{draft.topic}</Td>
+                <tr key={draft.id} className="transition hover:bg-[var(--surface-raised)]">
+                  <Td className="font-semibold text-[var(--text-strong)]">{draft.topic}</Td>
                   <Td><Badge>{draft.status}</Badge></Td>
-                  <Td>{new Date(draft.updatedAt).toLocaleString()}</Td>
+                  <Td className="text-[var(--text-muted)]">{new Date(draft.updatedAt).toLocaleString()}</Td>
                   <Td>
                     <div className="flex flex-wrap gap-2">
                       <Link href={`/dashboard/drafts/${draft.id}`}><Button variant="outline">Open</Button></Link>
