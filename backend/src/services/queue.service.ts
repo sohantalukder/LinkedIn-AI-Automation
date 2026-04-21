@@ -1,4 +1,5 @@
 import { Queue } from "bullmq";
+import { env } from "../config/env.js";
 import { redisConnection } from "../config/redis.js";
 
 export const POST_PUBLISH_QUEUE = "post-publish";
@@ -10,6 +11,7 @@ export type PublishJobData = {
 
 export const postPublishQueue = new Queue<PublishJobData>(POST_PUBLISH_QUEUE, {
   connection: redisConnection,
+  skipVersionCheck: env.BULLMQ_SKIP_VERSION_CHECK,
   defaultJobOptions: {
     attempts: 3,
     backoff: { type: "exponential", delay: 5000 },

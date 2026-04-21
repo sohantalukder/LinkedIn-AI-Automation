@@ -11,8 +11,19 @@ const tone: Record<string, string> = {
   FAILED: "bg-[var(--card-muted)] text-[var(--accent)]"
 };
 
+const labelByStatus: Record<string, string> = {
+  DRAFT: "Draft",
+  GENERATED: "Generated",
+  PENDING_APPROVAL: "Pending Approval",
+  APPROVED: "Approved",
+  SCHEDULED: "Scheduled",
+  POSTED: "Posted",
+  FAILED: "Failed"
+};
+
 export function Badge({ className, children, ...props }: HTMLAttributes<HTMLSpanElement>) {
   const key = String(children ?? "");
+  const label = labelByStatus[key] ?? key;
   return (
     <span
       className={cn(
@@ -22,7 +33,7 @@ export function Badge({ className, children, ...props }: HTMLAttributes<HTMLSpan
       )}
       {...props}
     >
-      {children}
+      {label}
     </span>
   );
 }

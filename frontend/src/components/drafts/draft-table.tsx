@@ -11,7 +11,7 @@ export function DraftTable({ drafts }: { drafts: Draft[] }) {
     <>
       <div className="grid gap-3 md:hidden">
         {drafts.map((draft) => (
-          <Link key={draft.id} href={`/dashboard/drafts/${draft.id}`} className="rounded-[8px] border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-sm)]">
+          <Link key={draft.id} href={`/dashboard/drafts/${draft.id}`} className="rounded-[8px] border border-[var(--border)] bg-[var(--card)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex items-start justify-between gap-3">
               <h3 className="min-w-0 text-base font-black leading-6">{draft.topic}</h3>
               <Badge>{draft.status}</Badge>
@@ -21,7 +21,7 @@ export function DraftTable({ drafts }: { drafts: Draft[] }) {
           </Link>
         ))}
       </div>
-      <div className="hidden overflow-hidden rounded-[8px] border border-[var(--border)] bg-white shadow-[var(--shadow-sm)] md:block">
+      <div className="hidden overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)] md:block">
         <Table>
         <thead>
           <tr>

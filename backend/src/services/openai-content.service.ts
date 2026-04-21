@@ -1,10 +1,15 @@
 import OpenAI from "openai";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/errors.js";
-import { rethrowOpenAiAuthFailure } from "../utils/openai-errors.js";
+import { rethrowOpenAiKnownFailure } from "../utils/openai-errors.js";
 import type { GenerateFullInput } from "../validators/generation.validator.js";
 
-const openai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
+function getOpenAiClient() {
+  if (!env.OPENAI_API_KEY) {
+    throw new AppError("OPENAI_API_KEY is missing. Set it or switch AI_TEXT_PROVIDER=gemini.", 500, "OPENAI_MISSING_API_KEY");
+  }
+  return new OpenAI({ apiKey: env.OPENAI_API_KEY });
+}
 
 export type GeneratedContent = {
   content: string;
@@ -16,7 +21,7 @@ export type GeneratedContent = {
 export async function generateLinkedInContent(input: GenerateFullInput): Promise<GeneratedContent> {
   let completion;
   try {
-    completion = await openai.chat.completions.create({
+    completion = await getOpenAiClient().chat.completions.create({
       model: env.OPENAI_CONTENT_MODEL,
       response_format: { type: "json_object" },
       messages: [
@@ -32,7 +37,7 @@ export async function generateLinkedInContent(input: GenerateFullInput): Promise
       ]
     });
   } catch (e) {
-    rethrowOpenAiAuthFailure(e);
+    rethrowOpenAiKnownFailure(e);
   }
 
   const raw = completion.choices[0]?.message.content;
@@ -50,4 +55,3 @@ export async function generateLinkedInContent(input: GenerateFullInput): Promise
     imagePrompt: parsed.imagePrompt
   };
 }
-

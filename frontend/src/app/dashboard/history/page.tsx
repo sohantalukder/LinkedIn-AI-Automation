@@ -30,7 +30,7 @@ export default function HistoryPage() {
         }
       />
       {drafts.length ? (
-        <div className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--card)] shadow-sm">
           <Table>
             <thead>
               <tr>

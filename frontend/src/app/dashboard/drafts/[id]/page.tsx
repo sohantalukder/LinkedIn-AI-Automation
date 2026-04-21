@@ -96,7 +96,7 @@ export default function DraftDetailPage() {
           {draft.imageUrl ? (
             <img src={draft.imageUrl} alt={draft.imagePrompt ?? draft.topic} className="aspect-square w-full object-cover" />
           ) : null}
-          <div className="m-5 rounded-[8px] border border-[var(--border)] bg-white p-4 text-sm leading-6 shadow-sm md:m-6">
+          <div className="m-5 rounded-[8px] border border-[var(--border)] bg-[var(--card-muted)] p-4 text-sm leading-6 shadow-sm md:m-6">
             <div className="whitespace-pre-wrap">{[draft.content, draft.cta, draft.hashtags].filter(Boolean).join("\n\n")}</div>
           </div>
         </Card>

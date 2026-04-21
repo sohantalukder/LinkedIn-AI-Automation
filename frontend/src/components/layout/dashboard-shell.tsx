@@ -33,7 +33,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-shell">
-      <div className="mx-auto flex min-h-screen max-w-[1500px]">
+      <div className="flex min-h-screen w-full">
         <aside className="sticky top-0 hidden h-screen w-[292px] border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] p-5 text-[var(--sidebar-foreground)] lg:block">
           <Link href="/dashboard" className="flex items-center gap-3 rounded-[8px] px-1 py-2 text-xl font-black">
             <span className="grid h-11 w-11 place-items-center rounded-[8px] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
@@ -64,7 +64,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "flex items-center justify-between rounded-[8px] px-3 py-3 text-sm font-bold transition",
                     active
-                      ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] shadow-sm"
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                       : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-foreground)]"
                   )}
                 >
@@ -72,7 +72,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <Icon className="h-4 w-4" />
                     {item.label}
                   </span>
-                  {active ? <span className="h-2 w-2 rounded-[8px] bg-[var(--primary)]" /> : null}
+                  {active ? <span className="h-2 w-2 rounded-[8px] bg-[var(--primary-foreground)]" /> : null}
                 </Link>
               );
             })}
@@ -82,9 +82,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <p className="mt-2 text-sm leading-6 text-[var(--sidebar-muted)]">Generate, review, then publish only after approval.</p>
           </div>
         </aside>
-        <section className="min-w-0 flex-1 pb-20 lg:pb-0">
+        <section className="min-w-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-0">
           <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--card)] px-4 py-4 backdrop-blur md:px-8">
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+            <div className="flex w-full items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-normal text-[var(--muted-foreground)]">Dashboard</p>
                 <h1 className="truncate text-xl font-black md:text-2xl">Welcome, {user.name}</h1>
@@ -106,7 +106,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </header>
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">{children}</div>
+          <div className="w-full px-4 py-6 md:px-8 md:py-8 xl:px-10">{children}</div>
         </section>
       </div>
       <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[8px] border border-[var(--border)] bg-[var(--card)] p-1 shadow-[var(--shadow)] backdrop-blur lg:hidden">
@@ -119,7 +119,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-1 rounded-[8px] text-[11px] font-bold",
-                active ? "bg-[var(--primary)] text-white" : "text-[var(--muted-foreground)]"
+                active ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"
               )}
             >
               <Icon className="h-4 w-4" />

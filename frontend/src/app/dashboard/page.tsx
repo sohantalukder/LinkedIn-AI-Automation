@@ -30,18 +30,31 @@ export default function DashboardPage() {
         <div className="grid gap-0 lg:grid-cols-[1fr_340px]">
           <div className="p-6 md:p-8">
             <p className="text-xs font-black uppercase text-[var(--primary)]">Approval-first workspace</p>
-            <h2 className="mt-3 max-w-3xl text-3xl font-black leading-tight text-balance md:text-5xl">
+            <h2 className="mt-3 max-w-3xl text-2xl font-black leading-tight text-balance sm:text-3xl md:text-5xl">
               Create, review, and publish LinkedIn posts without losing control.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--hero-muted)] md:text-base">
               Every generated post becomes a draft first. Edit the copy, approve the final version, schedule it, and keep a publish record for each post.
             </p>
+            <div className="mt-5 rounded-[8px] border border-white/12 bg-white/[0.06] p-4 lg:hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-black">{linkedin.status.data?.connected ? "LinkedIn connected" : "Connect LinkedIn"}</p>
+                  <p className="text-xs text-[var(--hero-muted)]">Required before publishing</p>
+                </div>
+                <Link href="/dashboard/settings">
+                  <Button variant="outline" className="border-white/25 bg-white/10 text-[var(--hero-foreground)] hover:bg-white/16">
+                    Manage
+                  </Button>
+                </Link>
+              </div>
+            </div>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/dashboard/generate"><Button>Generate draft</Button></Link>
-              <Link href="/dashboard/drafts"><Button variant="outline" className="border-white/25 bg-white/10 text-white hover:bg-white/15">Review drafts</Button></Link>
+              <Link href="/dashboard/drafts"><Button variant="outline" className="border-white/25 bg-white/10 text-[var(--hero-foreground)] hover:bg-white/15">Review drafts</Button></Link>
             </div>
           </div>
-          <div className="border-t border-white/10 p-5 lg:border-l lg:border-t-0">
+          <div className="hidden border-t border-white/10 p-5 lg:block lg:border-l lg:border-t-0">
             <div className="rounded-[8px] border border-white/10 bg-white/[0.06] p-5">
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 place-items-center rounded-[8px] bg-[var(--primary)] text-[var(--primary-foreground)]">
@@ -53,7 +66,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <Link href="/dashboard/settings" className="mt-5 block">
-                <Button variant="outline" className="w-full border-white/25 bg-white text-[#101815] hover:bg-white/92">Manage connection</Button>
+                <Button variant="outline" className="w-full border-white/25 bg-white/10 text-[var(--hero-foreground)] hover:bg-white/16">Manage connection</Button>
               </Link>
             </div>
           </div>

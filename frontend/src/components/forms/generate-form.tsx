@@ -38,7 +38,7 @@ export function GenerateForm() {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <Card className="overflow-hidden p-0">
-        <div className="border-b border-[var(--border)] bg-white p-5 md:p-7">
+        <div className="border-b border-[var(--border)] bg-[var(--card)] p-5 md:p-7">
           <p className="text-sm font-black uppercase text-[var(--primary)]">AI post generator</p>
           <h2 className="mt-2 max-w-2xl text-3xl font-black leading-tight text-balance md:text-4xl">
             Write a focused brief. Get a complete draft.

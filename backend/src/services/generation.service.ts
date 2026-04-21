@@ -1,14 +1,59 @@
 import { DraftStatus } from "@prisma/client";
 import { prisma } from "../config/db.js";
-import { env } from "../config/env.js";
 import type { GenerateFullInput } from "../validators/generation.validator.js";
-import { generateImageUrl } from "./openai-image.service.js";
-import { generateLinkedInContent } from "./openai-content.service.js";
+import { AppError } from "../utils/errors.js";
+import { generateAiContent, getActiveContentModelName } from "./ai-content.service.js";
+import { generateAiImageUrl, getActiveImageModelName } from "./ai-image.service.js";
 import { getDraftForUser } from "./draft.service.js";
+import { logger } from "../utils/logger.js";
+
+function normalizeTextField(value: unknown, fieldName: string) {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) throw new AppError(`Generated ${fieldName} is empty`, 502, "AI_INVALID_RESPONSE");
+    return trimmed;
+  }
+  if (Array.isArray(value)) {
+    const merged = value
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean)
+      .join(" ");
+    if (merged) return merged;
+  }
+  throw new AppError(`Generated ${fieldName} has invalid type`, 502, "AI_INVALID_RESPONSE");
+}
+
+function normalizeHashtags(value: unknown) {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean)
+      .map((tag) => (tag.startsWith("#") ? tag : `#${tag.replace(/\s+/g, "")}`))
+      .join(" ");
+  }
+  return "";
+}
 
 export async function generateFullDraft(userId: string, input: GenerateFullInput) {
-  const generated = await generateLinkedInContent(input);
-  const imageUrl = await generateImageUrl(generated.imagePrompt);
+  const generated = await generateAiContent(input);
+  const content = normalizeTextField((generated as { content: unknown }).content, "content");
+  const hashtags = normalizeHashtags((generated as { hashtags: unknown }).hashtags);
+  const cta = normalizeTextField((generated as { cta: unknown }).cta, "cta");
+  const imagePrompt = normalizeTextField((generated as { imagePrompt: unknown }).imagePrompt, "imagePrompt");
+  let imageUrl: string | null = null;
+  let imageErrorMessage: string | null = null;
+
+  try {
+    imageUrl = await generateAiImageUrl(imagePrompt);
+  } catch (error) {
+    imageErrorMessage = error instanceof Error ? error.message : "Image generation failed";
+    logger.warn("Image generation failed during full draft creation. Continuing with text-only draft.", {
+      userId,
+      topic: input.topic,
+      error: imageErrorMessage
+    });
+  }
 
   return prisma.draft.create({
     data: {
@@ -17,20 +62,22 @@ export async function generateFullDraft(userId: string, input: GenerateFullInput
       audience: input.audience,
       tone: input.tone,
       goal: input.goal,
-      content: generated.content,
-      hashtags: generated.hashtags,
-      cta: generated.cta,
-      imagePrompt: generated.imagePrompt,
+      content,
+      hashtags,
+      cta,
+      imagePrompt,
       imageUrl,
       status: DraftStatus.PENDING_APPROVAL,
       generationLogs: {
         create: {
-          contentModel: env.OPENAI_CONTENT_MODEL,
-          imageModel: env.OPENAI_IMAGE_MODEL,
+          contentModel: getActiveContentModelName(),
+          imageModel: getActiveImageModelName(),
           requestSummary: JSON.stringify(input),
           resultSummary: JSON.stringify({
-            contentLength: generated.content.length,
-            imageUrl
+            contentLength: content.length,
+            imageUrl,
+            imageGenerationSkipped: imageUrl === null,
+            imageError: imageErrorMessage
           })
         }
       }
@@ -39,22 +86,34 @@ export async function generateFullDraft(userId: string, input: GenerateFullInput
 }
 
 export async function generateContentOnly(input: GenerateFullInput) {
-  return generateLinkedInContent(input);
+  const generated = await generateAiContent(input);
+  return {
+    content: normalizeTextField((generated as { content: unknown }).content, "content"),
+    hashtags: normalizeHashtags((generated as { hashtags: unknown }).hashtags),
+    cta: normalizeTextField((generated as { cta: unknown }).cta, "cta"),
+    imagePrompt: normalizeTextField((generated as { imagePrompt: unknown }).imagePrompt, "imagePrompt")
+  };
 }
 
 export async function generateImageOnly(imagePrompt: string) {
-  return { imageUrl: await generateImageUrl(imagePrompt) };
+  return { imageUrl: await generateAiImageUrl(imagePrompt) };
 }
 
 export async function regenerateDraftContent(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
-  const generated = await generateLinkedInContent({
+  const generatedRaw = await generateAiContent({
     topic: draft.topic,
     audience: draft.audience ?? undefined,
     tone: draft.tone ?? undefined,
     goal: draft.goal ?? undefined,
     length: "medium"
   });
+  const generated = {
+    content: normalizeTextField((generatedRaw as { content: unknown }).content, "content"),
+    hashtags: normalizeHashtags((generatedRaw as { hashtags: unknown }).hashtags),
+    cta: normalizeTextField((generatedRaw as { cta: unknown }).cta, "cta"),
+    imagePrompt: normalizeTextField((generatedRaw as { imagePrompt: unknown }).imagePrompt, "imagePrompt")
+  };
 
   return prisma.draft.update({
     where: { id: draft.id },
@@ -67,7 +126,7 @@ export async function regenerateDraftContent(userId: string, draftId: string) {
       approvedAt: null,
       generationLogs: {
         create: {
-          contentModel: env.OPENAI_CONTENT_MODEL,
+          contentModel: getActiveContentModelName(),
           requestSummary: JSON.stringify({ draftId }),
           resultSummary: JSON.stringify({ contentLength: generated.content.length })
         }
@@ -79,7 +138,14 @@ export async function regenerateDraftContent(userId: string, draftId: string) {
 export async function regenerateDraftImage(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
   const imagePrompt = draft.imagePrompt ?? draft.topic;
-  const imageUrl = await generateImageUrl(imagePrompt);
+  const imageUrl = await generateAiImageUrl(imagePrompt);
+  if (!imageUrl) {
+    throw new AppError(
+      "Image provider is disabled. Set AI_IMAGE_PROVIDER to pollinations, stable_diffusion, or openai.",
+      400,
+      "IMAGE_PROVIDER_DISABLED"
+    );
+  }
 
   return prisma.draft.update({
     where: { id: draft.id },
@@ -89,7 +155,7 @@ export async function regenerateDraftImage(userId: string, draftId: string) {
       approvedAt: null,
       generationLogs: {
         create: {
-          imageModel: env.OPENAI_IMAGE_MODEL,
+          imageModel: getActiveImageModelName(),
           requestSummary: JSON.stringify({ imagePrompt }),
           resultSummary: JSON.stringify({ imageUrl })
         }
