@@ -36,3 +36,8 @@ export async function reject(req: Request, res: Response) {
   const draft = await draftService.rejectDraft(req.user!.userId, String(req.params.id));
   return sendSuccess(res, draft);
 }
+
+export async function restoreVersion(req: Request, res: Response) {
+  const draft = await draftService.restoreDraftVersion(req.user!.userId, String(req.params.id), String(req.params.versionId));
+  return sendSuccess(res, draft);
+}

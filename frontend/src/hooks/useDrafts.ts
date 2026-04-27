@@ -25,7 +25,7 @@ export function useDraftActions(id: string) {
     retry: useMutation({ mutationFn: () => api.retryPublish(id), onSuccess: invalidate }),
     regenerateContent: useMutation({ mutationFn: () => api.regenerateContent(id), onSuccess: invalidate }),
     regenerateImage: useMutation({ mutationFn: () => api.regenerateImage(id), onSuccess: invalidate }),
+    restoreVersion: useMutation({ mutationFn: (versionId: string) => api.restoreDraftVersion(id, versionId), onSuccess: invalidate }),
     schedule: useMutation({ mutationFn: (scheduledAt: string) => api.scheduleDraft(id, scheduledAt), onSuccess: invalidate })
   };
 }
-

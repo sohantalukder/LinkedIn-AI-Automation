@@ -7,6 +7,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import {
   createDraftSchema,
   draftIdParamsSchema,
+  draftVersionParamsSchema,
   listDraftsQuerySchema,
   updateDraftSchema
 } from "../validators/draft.validator.js";
@@ -21,6 +22,7 @@ draftRoutes.patch("/:id", validate(draftIdParamsSchema, "params"), validate(upda
 draftRoutes.delete("/:id", validate(draftIdParamsSchema, "params"), asyncHandler(controller.remove));
 draftRoutes.post("/:id/approve", validate(draftIdParamsSchema, "params"), asyncHandler(controller.approve));
 draftRoutes.post("/:id/reject", validate(draftIdParamsSchema, "params"), asyncHandler(controller.reject));
+draftRoutes.post("/:id/versions/:versionId/restore", validate(draftVersionParamsSchema, "params"), asyncHandler(controller.restoreVersion));
 draftRoutes.post(
   "/:id/regenerate-content",
   validate(draftIdParamsSchema, "params"),

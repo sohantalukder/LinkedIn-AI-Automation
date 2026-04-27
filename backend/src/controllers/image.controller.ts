@@ -40,5 +40,6 @@ export async function proxy(req: Request, res: Response) {
 
   res.setHeader("Content-Type", contentType);
   res.setHeader("Cache-Control", response.headers.get("cache-control") ?? "public, max-age=3600");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   return res.send(buffer);
 }

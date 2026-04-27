@@ -39,6 +39,19 @@ export type Draft = {
   updatedAt: string;
   generationLogs?: GenerationLog[];
   publishLogs?: PublishLog[];
+  versions?: DraftVersion[];
+};
+
+export type DraftVersion = {
+  id: string;
+  draftId: string;
+  label: string;
+  content?: string | null;
+  hashtags?: string | null;
+  cta?: string | null;
+  imagePrompt?: string | null;
+  imageUrl?: string | null;
+  createdAt: string;
 };
 
 export type GenerationLog = {
@@ -66,10 +79,37 @@ export type LinkedInStatus = {
   tokenExpiresAt?: string;
 };
 
+export type GenerationUsage = {
+  dailyCount: number;
+  dailyLimit: number;
+  dailyRemaining: number;
+  weeklyCount: number;
+  weeklyLimit: number;
+  avgQualityScore: number;
+  resetsAt: string;
+};
+
+export type TrainingData = {
+  id: string;
+  filename: string;
+  mimeType?: string | null;
+  sizeBytes: number;
+  hasText: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type GenerateFullPayload = {
   topic: string;
   audience?: string;
   tone?: string;
   goal?: string;
   length: "short" | "medium" | "long";
+  smartOptimization?: boolean;
+  trainingData?: Array<{
+    filename: string;
+    mimeType?: string;
+    sizeBytes: number;
+    contentText: string;
+  }>;
 };

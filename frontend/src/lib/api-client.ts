@@ -1,4 +1,4 @@
-import type { ApiResponse, Draft, GenerateFullPayload, LinkedInStatus, User } from "./types";
+import type { ApiResponse, Draft, GenerateFullPayload, GenerationUsage, LinkedInStatus, TrainingData, User } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
 
@@ -76,6 +76,11 @@ export const api = {
   linkedinDisconnect: () => request<{ disconnected: boolean }>("/linkedin/disconnect", { method: "DELETE" }),
   generateFull: (payload: GenerateFullPayload) =>
     request<Draft>("/generation/full", { method: "POST", body: JSON.stringify(payload) }),
+  generationUsage: () => request<GenerationUsage>("/generation/usage"),
+  listTrainingData: () => request<TrainingData[]>("/generation/training-data"),
+  uploadTrainingData: (payload: { filename: string; mimeType?: string; sizeBytes: number; contentText: string }) =>
+    request<TrainingData>("/generation/training-data", { method: "POST", body: JSON.stringify(payload) }),
+  deleteTrainingData: (id: string) => request<{ deleted: boolean }>(`/generation/training-data/${id}`, { method: "DELETE" }),
   listDrafts: (status?: string) => request<Draft[]>(`/drafts${status ? `?status=${status}` : ""}`),
   getDraft: (id: string) => request<Draft>(`/drafts/${id}`),
   updateDraft: (id: string, payload: Partial<Draft>) =>
@@ -83,6 +88,8 @@ export const api = {
   deleteDraft: (id: string) => request<{ deleted: boolean }>(`/drafts/${id}`, { method: "DELETE" }),
   approveDraft: (id: string) => request<Draft>(`/drafts/${id}/approve`, { method: "POST" }),
   rejectDraft: (id: string) => request<Draft>(`/drafts/${id}/reject`, { method: "POST" }),
+  restoreDraftVersion: (id: string, versionId: string) =>
+    request<Draft>(`/drafts/${id}/versions/${versionId}/restore`, { method: "POST" }),
   regenerateContent: (id: string) => request<Draft>(`/drafts/${id}/regenerate-content`, { method: "POST" }),
   regenerateImage: (id: string) => request<Draft>(`/drafts/${id}/regenerate-image`, { method: "POST" }),
   publishNow: (id: string) => request<Draft>(`/publish/${id}/now`, { method: "POST" }),

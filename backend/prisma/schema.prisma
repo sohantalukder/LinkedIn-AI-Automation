@@ -17,6 +17,7 @@ model User {
   linkedinAccount LinkedInAccount?
   drafts          Draft[]
   refreshTokens   RefreshToken[]
+  trainingData    TrainingData[]
 }
 
 model RefreshToken {
@@ -65,9 +66,25 @@ model Draft {
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   generationLogs  GenerationLog[]
   publishLogs     PublishLog[]
+  versions         DraftVersion[]
 
   @@index([userId, status])
   @@index([scheduledAt, status])
+}
+
+model DraftVersion {
+  id          String   @id @default(cuid())
+  draftId     String
+  label       String
+  content     String?
+  hashtags    String?
+  cta         String?
+  imagePrompt String?
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  draft       Draft    @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
+  @@index([draftId, createdAt])
 }
 
 model GenerationLog {
@@ -95,6 +112,20 @@ model PublishLog {
   @@index([draftId])
 }
 
+model TrainingData {
+  id          String   @id @default(cuid())
+  userId      String
+  filename    String
+  mimeType    String?
+  sizeBytes   Int
+  contentText String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
 enum DraftStatus {
   DRAFT
   GENERATED
@@ -104,4 +135,3 @@ enum DraftStatus {
   POSTED
   FAILED
 }
-

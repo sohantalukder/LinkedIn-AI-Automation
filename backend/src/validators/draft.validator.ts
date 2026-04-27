@@ -4,6 +4,11 @@ export const draftIdParamsSchema = z.object({
   id: z.string().min(1)
 });
 
+export const draftVersionParamsSchema = z.object({
+  id: z.string().min(1),
+  versionId: z.string().min(1)
+});
+
 export const listDraftsQuerySchema = z.object({
   status: z.string().optional()
 });
@@ -24,4 +29,3 @@ export const updateDraftSchema = createDraftSchema.partial();
 
 export type CreateDraftInput = z.infer<typeof createDraftSchema>;
 export type UpdateDraftInput = z.infer<typeof updateDraftSchema>;
-

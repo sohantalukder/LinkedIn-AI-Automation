@@ -4,8 +4,10 @@ import type { GenerateFullInput } from "../validators/generation.validator.js";
 import { AppError } from "../utils/errors.js";
 import { generateAiContent, getActiveContentModelName } from "./ai-content.service.js";
 import { generateAiImageUrl, getActiveImageModelName } from "./ai-image.service.js";
-import { getDraftForUser } from "./draft.service.js";
+import { createDraftVersion, getDraftForUser } from "./draft.service.js";
 import { logger } from "../utils/logger.js";
+import { assertDailyGenerationAvailable } from "./generation-usage.service.js";
+import { buildTrainingContext, buildTrainingContextFromInputs, createTrainingData } from "./training-data.service.js";
 
 function normalizeTextField(value: unknown, fieldName: string) {
   if (typeof value === "string") {
@@ -36,7 +38,21 @@ function normalizeHashtags(value: unknown) {
 }
 
 export async function generateFullDraft(userId: string, input: GenerateFullInput) {
-  const generated = await generateAiContent(input);
+  await assertDailyGenerationAvailable(userId);
+  const pendingTrainingData = input.trainingData ?? [];
+  const baseInput = {
+    topic: input.topic,
+    audience: input.audience,
+    tone: input.tone,
+    goal: input.goal,
+    length: input.length,
+    smartOptimization: input.smartOptimization
+  };
+  const savedBrandKnowledge = await buildTrainingContext(userId);
+  const pendingBrandKnowledge = buildTrainingContextFromInputs(pendingTrainingData);
+  const brandKnowledge = [pendingBrandKnowledge, savedBrandKnowledge].filter(Boolean).join("\n\n");
+  const generationInput = brandKnowledge ? { ...baseInput, brandKnowledge } : baseInput;
+  const generated = await generateAiContent(generationInput);
   const content = normalizeTextField((generated as { content: unknown }).content, "content");
   const hashtags = normalizeHashtags((generated as { hashtags: unknown }).hashtags);
   const cta = normalizeTextField((generated as { cta: unknown }).cta, "cta");
@@ -55,7 +71,7 @@ export async function generateFullDraft(userId: string, input: GenerateFullInput
     });
   }
 
-  return prisma.draft.create({
+  const draft = await prisma.draft.create({
     data: {
       userId,
       topic: input.topic,
@@ -72,7 +88,16 @@ export async function generateFullDraft(userId: string, input: GenerateFullInput
         create: {
           contentModel: getActiveContentModelName(),
           imageModel: getActiveImageModelName(),
-          requestSummary: JSON.stringify(input),
+          requestSummary: JSON.stringify({
+            topic: input.topic,
+            audience: input.audience,
+            tone: input.tone,
+            goal: input.goal,
+            length: input.length,
+            smartOptimization: input.smartOptimization,
+            trainingDataApplied: Boolean(brandKnowledge),
+            pendingTrainingDataCount: pendingTrainingData.length
+          }),
           resultSummary: JSON.stringify({
             contentLength: content.length,
             imageUrl,
@@ -83,6 +108,10 @@ export async function generateFullDraft(userId: string, input: GenerateFullInput
       }
     }
   });
+
+  await Promise.all(pendingTrainingData.map((item) => createTrainingData(userId, item)));
+
+  return draft;
 }
 
 export async function generateContentOnly(input: GenerateFullInput) {
@@ -101,12 +130,16 @@ export async function generateImageOnly(imagePrompt: string) {
 
 export async function regenerateDraftContent(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
+  await createDraftVersion(draft, "Before content regeneration");
+  const brandKnowledge = await buildTrainingContext(userId);
   const generatedRaw = await generateAiContent({
     topic: draft.topic,
     audience: draft.audience ?? undefined,
     tone: draft.tone ?? undefined,
     goal: draft.goal ?? undefined,
-    length: "medium"
+    length: "medium",
+    smartOptimization: true,
+    brandKnowledge: brandKnowledge || undefined
   });
   const generated = {
     content: normalizeTextField((generatedRaw as { content: unknown }).content, "content"),
@@ -137,6 +170,7 @@ export async function regenerateDraftContent(userId: string, draftId: string) {
 
 export async function regenerateDraftImage(userId: string, draftId: string) {
   const draft = await getDraftForUser(userId, draftId);
+  await createDraftVersion(draft, "Before image regeneration");
   const imagePrompt = draft.imagePrompt ?? draft.topic;
   const imageUrl = await generateAiImageUrl(imagePrompt);
   if (!imageUrl) {

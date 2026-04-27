@@ -1,6 +1,6 @@
 import { env } from "../config/env.js";
 import { AppError } from "../utils/errors.js";
-import type { GenerateFullInput } from "../validators/generation.validator.js";
+import type { AiContentInput } from "./ai-content.service.js";
 import type { GeneratedContent } from "./openai-content.service.js";
 
 type GeminiResponse = {
@@ -11,7 +11,7 @@ type GeminiResponse = {
   }>;
 };
 
-function buildPrompt(input: GenerateFullInput) {
+function buildPrompt(input: AiContentInput) {
   return `You are writing a professional LinkedIn post.
 
 Topic: ${input.topic}
@@ -19,6 +19,9 @@ Audience: ${input.audience ?? "General professionals"}
 Tone: ${input.tone ?? "Clear and practical"}
 Goal: ${input.goal ?? "Drive meaningful engagement"}
 Length: ${input.length}
+Smart optimization: ${input.smartOptimization ? "On - improve hook, CTA, hashtags, and use tasteful emojis only when they improve engagement." : "Off - keep copy restrained, avoid emojis, and use only essential hashtags."}
+Brand knowledge:
+${input.brandKnowledge || "No training data supplied."}
 
 Return strict JSON with these keys:
 - content
@@ -28,11 +31,13 @@ Return strict JSON with these keys:
 
 Rules:
 - Keep it natural and specific
-- Do not use emojis unless asked
+- Use brand knowledge when relevant
+- When smart optimization is on, add relevant hashtags and at most 2 tasteful emojis if they fit the tone
+- When smart optimization is off, avoid emojis and keep hashtags minimal
 - Do not invent fake claims`;
 }
 
-export async function generateLinkedInContentWithGemini(input: GenerateFullInput): Promise<GeneratedContent> {
+export async function generateLinkedInContentWithGemini(input: AiContentInput): Promise<GeneratedContent> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_TEXT_MODEL)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY ?? "")}`;
 
   const response = await fetch(url, {
@@ -73,4 +78,3 @@ export async function generateLinkedInContentWithGemini(input: GenerateFullInput
     imagePrompt: parsed.imagePrompt
   };
 }
-

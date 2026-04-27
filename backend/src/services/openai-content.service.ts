@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/errors.js";
 import { rethrowOpenAiKnownFailure } from "../utils/openai-errors.js";
-import type { GenerateFullInput } from "../validators/generation.validator.js";
+import type { AiContentInput } from "./ai-content.service.js";
 
 function getOpenAiClient() {
   if (!env.OPENAI_API_KEY) {
@@ -18,7 +18,7 @@ export type GeneratedContent = {
   imagePrompt: string;
 };
 
-export async function generateLinkedInContent(input: GenerateFullInput): Promise<GeneratedContent> {
+export async function generateLinkedInContent(input: AiContentInput): Promise<GeneratedContent> {
   let completion;
   try {
     completion = await getOpenAiClient().chat.completions.create({
@@ -28,7 +28,7 @@ export async function generateLinkedInContent(input: GenerateFullInput): Promise
         {
           role: "system",
           content:
-            "You write professional LinkedIn posts. Return strict JSON with content, hashtags, cta, and imagePrompt. Do not invent fake claims."
+            "You write professional LinkedIn posts. Return strict JSON with content, hashtags, cta, and imagePrompt. Use supplied brand knowledge when relevant, but do not invent fake claims. If smartOptimization is true, improve the hook, CTA, hashtags, and use at most 2 tasteful emojis only when they fit the tone. If smartOptimization is false, avoid emojis and keep hashtags minimal."
         },
         {
           role: "user",
