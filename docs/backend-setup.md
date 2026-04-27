@@ -7,7 +7,7 @@
 - S3-compatible object storage for generated images.
 - AI provider keys/services:
   - Text: Gemini (recommended free-tier) or OpenAI.
-  - Images: none (skip image generation), Pollinations (free public API), local Stable Diffusion API, or OpenAI.
+  - Images: Pollinations (free public API), local Stable Diffusion API, OpenAI, or none (skip image generation).
 - LinkedIn developer app with OAuth redirect configured.
 
 ## Environment
@@ -19,7 +19,7 @@ For AWS S3, set:
 - `S3_BUCKET` to your bucket name
 - `S3_PUBLIC_BASE_URL` to your public bucket base URL
 
-For BullMQ reliability, Redis should use `maxmemory-policy=noeviction`.
+For BullMQ reliability, Redis should use `maxmemory-policy=noeviction`. Managed Redis providers often block `CONFIG` commands, so keep `REDIS_ENFORCE_NOEVICTION=false` locally and set the policy in the provider dashboard when available.
 
 ## Validation Commands
 

@@ -20,7 +20,12 @@ async function ensureNoEvictionPolicy() {
     logger.info("Redis maxmemory-policy set to noeviction.");
   } catch (error) {
     const message = (error as { message?: string })?.message ?? "";
-    if (message.includes("Unsupported CONFIG parameter")) {
+    if (
+      message.includes("Unsupported CONFIG parameter") ||
+      message.includes("unknown command") ||
+      message.includes("NOPERM") ||
+      message.includes("no permissions")
+    ) {
       logger.warn("Redis provider blocks CONFIG SET. Set maxmemory-policy=noeviction in your Redis dashboard/settings.");
       return;
     }
@@ -30,4 +35,8 @@ async function ensureNoEvictionPolicy() {
 
 redisConnection.on("ready", () => {
   void ensureNoEvictionPolicy();
+});
+
+redisConnection.on("error", (error) => {
+  logger.warn(`Redis connection error: ${error.message}`);
 });

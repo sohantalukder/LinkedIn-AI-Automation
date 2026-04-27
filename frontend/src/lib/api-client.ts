@@ -19,6 +19,10 @@ export function getAccessToken() {
   return accessToken;
 }
 
+export function getProxiedImageUrl(url: string) {
+  return `${API_URL}/images/proxy?url=${encodeURIComponent(url)}`;
+}
+
 async function request<T>(path: string, options: RequestInit = {}, retry = true): Promise<T> {
   const headers = new Headers(options.headers);
   if (!(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
@@ -90,4 +94,3 @@ export const api = {
   retryPublish: (id: string) => request<Draft>(`/publish/${id}/retry`, { method: "POST" }),
   history: () => request<Draft[]>("/publish/history")
 };
-

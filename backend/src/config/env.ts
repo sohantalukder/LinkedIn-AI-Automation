@@ -1,5 +1,7 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { z } from "zod";
+
+config({ override: !["production", "test"].includes(process.env.NODE_ENV ?? "development") });
 
 /** Accepts `redis://host:port` or bare `host:port` (common when copying from Redis Cloud). */
 function normalizeRedisUrl(raw: string): string {

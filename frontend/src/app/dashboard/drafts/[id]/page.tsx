@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/lib/api-client";
+import { api, getProxiedImageUrl } from "@/lib/api-client";
 import { useDraft, useDraftActions } from "@/hooks/useDrafts";
 
 export default function DraftDetailPage() {
@@ -101,7 +101,11 @@ export default function DraftDetailPage() {
           </CardHeader>
           </div>
           {draft.imageUrl ? (
-            <img src={draft.imageUrl} alt={draft.imagePrompt ?? draft.topic} className="aspect-square w-full object-cover" />
+            <img
+              src={getProxiedImageUrl(draft.imageUrl)}
+              alt={draft.imagePrompt ?? draft.topic}
+              className="aspect-square w-full object-cover"
+            />
           ) : null}
           {!draft.imageUrl ? (
             <div className="mx-5 rounded-[8px] border border-dashed border-[var(--border-default)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--text-muted)] md:mx-6">

@@ -1,6 +1,7 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import crypto from "node:crypto";
 import { env } from "../config/env.js";
+import { AppError } from "../utils/errors.js";
 
 function isAwsS3Host(hostname: string) {
   return hostname === "s3.amazonaws.com" || hostname.endsWith(".amazonaws.com");
@@ -64,6 +65,28 @@ function getRedirectEndpoint(error: unknown): string | undefined {
   return `https://${endpoint}`;
 }
 
+function getStorageErrorCode(error: unknown) {
+  const maybeError = error as { Code?: unknown; code?: unknown; name?: unknown };
+  return maybeError.Code ?? maybeError.code ?? maybeError.name;
+}
+
+function toStorageUploadError(error: unknown): AppError {
+  const code = getStorageErrorCode(error);
+  if (code === "AccessDenied") {
+    return new AppError(
+      `S3 upload denied for bucket "${env.S3_BUCKET}". Grant s3:PutObject on arn:aws:s3:::${env.S3_BUCKET}/generated/* to the configured IAM user.`,
+      500,
+      "S3_PUT_OBJECT_DENIED"
+    );
+  }
+
+  if (code === "NoSuchBucket") {
+    return new AppError(`S3 bucket "${env.S3_BUCKET}" does not exist or is not accessible.`, 500, "S3_BUCKET_NOT_FOUND");
+  }
+
+  return new AppError("Generated image upload failed. Check S3 endpoint, bucket, region, and credentials.", 502, "S3_UPLOAD_FAILED");
+}
+
 export async function uploadGeneratedImage(buffer: Buffer, contentType = "image/png") {
   const key = `generated/${crypto.randomUUID()}.png`;
   const command = new PutObjectCommand({
@@ -77,14 +100,18 @@ export async function uploadGeneratedImage(buffer: Buffer, contentType = "image/
   try {
     await s3.send(command);
   } catch (error) {
-    const code = (error as { Code?: unknown; code?: unknown })?.Code ?? (error as { code?: unknown })?.code;
-    if (code !== "PermanentRedirect") throw error;
+    const code = getStorageErrorCode(error);
+    if (code !== "PermanentRedirect") throw toStorageUploadError(error);
 
     const redirectEndpoint = getRedirectEndpoint(error);
-    if (!redirectEndpoint) throw error;
+    if (!redirectEndpoint) throw toStorageUploadError(error);
 
     const redirectedClient = createS3Client(redirectEndpoint);
-    await redirectedClient.send(command);
+    try {
+      await redirectedClient.send(command);
+    } catch (redirectError) {
+      throw toStorageUploadError(redirectError);
+    }
   }
 
   return `${env.S3_PUBLIC_BASE_URL.replace(/\/$/, "")}/${key}`;

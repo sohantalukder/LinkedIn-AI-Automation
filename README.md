@@ -28,7 +28,7 @@ Set these in `backend/.env` for no-credit-card-first development:
 ```bash
 AI_TEXT_PROVIDER=gemini
 GEMINI_API_KEY=your-gemini-key
-AI_IMAGE_PROVIDER=none
+AI_IMAGE_PROVIDER=pollinations
 ```
 
 Optional local open-source image mode:
